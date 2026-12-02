@@ -1,8 +1,13 @@
 #程序文件Pex15_1.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import numpy as np
 from matplotlib.pyplot import plot,show,rc,legend,subplot
 from scipy.optimize import curve_fit
-rc('font',size=15);rc('font',family='SimHei');t0=np.arange(1,7)
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+rc('font',size=15); t0=np.arange(1,7)
 x0=np.array([5.081, 4.611, 5.1177, 9.3775, 11.0574, 11.0524])
 xt=np.polyfit(t0,x0,1); xh1=np.polyval(xt,t0)  #计算预测值
 delta1=abs((xh1-x0))/x0   #计算相对误差

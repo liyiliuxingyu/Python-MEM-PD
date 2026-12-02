@@ -1,4 +1,5 @@
 """Exercise each chapter entry point in a disposable copy of its data directory."""
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
@@ -11,6 +12,8 @@ import tempfile
 import warnings
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from run_example import GROUPS, SOLVERS, TEX, chapter_files, profile
 INPUTS = {
     "Pex1_1": "2.5", "Pex1_2": "3,4", "Pex1_3": "5", "Pex1_4": "30",
     "Pex1_8": "6", "Pex1_9": "2,4", "Pz1_8": "1\n2\n0",
@@ -101,22 +104,17 @@ def run_child(name):
     if "numpy" in source:
         import numpy as np
         np.random.seed(42)
-    if "PIL" in source or "qrcode" in source:
-        from PIL import Image
-        def show_without_window(image, *args, **kwargs):
-            image.load()
-        Image.Image.show = show_without_window
-    if "cv2" in source:
-        import cv2
-        cv2.imshow = lambda *args: None
-        cv2.waitKey = lambda *args: -1
-        cv2.destroyAllWindows = lambda: None
-
     if name in BOXPLOT_CASES:
         check_boxplot(name)
         return
     result = runpy.run_path(name, run_name="__main__")
-    if name == "Pex3_21.py":
+    if name == "Pex2_22.py":
+        from struct import pack
+        assert Path("Pdata2_22.bin").read_bytes() == pack("<6i", *range(6))
+    elif name == "Pex2_28.py":
+        assert result["current"] == Path.cwd()
+        assert result["root"] == Path(Path.cwd().anchor)
+    elif name == "Pex3_21.py":
         check_bisection(result["binary_search"])
     elif name == "Pex4_24.py":
         import numpy as np
@@ -192,30 +190,57 @@ def run_child(name):
             except ValueError:
                 continue
             raise AssertionError("Expected ValueError on incomplete population record")
+    elif name == "Pex20_1.py":
+        from display_support import read_image, write_image
+        import numpy as np
+        assert not result["gui"]
+        decoded = read_image("Lena.jpg")
+        assert decoded.shape == result["img"].shape
+        path = Path("含空格的 图像.png")
+        write_image(path, decoded)
+        np.testing.assert_array_equal(read_image(path), decoded)
     elif name == "Pex20_2.py":
+        import cv2
+        assert not result["gui"]
         frames = list(Path("source").glob("*.jpg"))
         assert {p.name for p in frames} == {f"{i}.jpg" for i in range(174)}
         assert all(cv2.imread(str(p)) is not None for p in frames)
     elif name == "example_font.py":
-        assert result["example_font"](16).getbbox("春天")[2] > 0
+        font = result["example_font"](24)
+        missing = bytes(font.getmask("\u0378"))
+        assert all(bytes(font.getmask(char)) != missing for char in "春天美丽的花")
 
 
 def main():
-    if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 15):
-        raise SystemExit(f"CPython 3.15 required, got {sys.version}")
-    chapters = sorted(ROOT.glob("[0-9][0-9]*/*.py"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=("base", "no-tex", "full"), default="full",
+                        help="base omits solvers and TeX; no-tex includes solvers; full runs everything")
+    args = parser.parse_args()
+    chapters = chapter_files()
+    names = {p.stem for p in chapters}
+    assert len(names) == len(chapters), "The launcher requires unique example names"
+    assert (TEX | SOLVERS.keys()) <= names and TEX.isdisjoint(SOLVERS)
     with warnings.catch_warnings():
         warnings.simplefilter("error", SyntaxWarning)
-        for script in chapters:
+        # Helpers and the launcher must also parse on the oldest supported interpreter.
+        for script in [*chapters, ROOT / "run_example.py", *ROOT.glob("[0-9][0-9]*/*/*.py")]:
             compile(script.read_bytes(), str(script), "exec")
-    print(f"Compiled {len(chapters)} files with {sys.version}", flush=True)
+    print(f"Compiled {len(chapters)} chapter files plus helpers with {sys.version}", flush=True)
+    chapters = [p for p in chapters if profile(p.stem) in GROUPS[args.profile]]
+    print(f"Running {len(chapters)} chapter files ({args.profile}) on {sys.platform}", flush=True)
 
     with tempfile.TemporaryDirectory() as directory:
         scratch = Path(directory)
         env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
-        env.update(MPLBACKEND="Agg", MPLCONFIGDIR=str(scratch / "matplotlib"),
+        shutil.copy2(ROOT / "matplotlibrc", scratch)
+        env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTHON_MEM_PD_HEADLESS="1",
+                   MPLBACKEND="Agg", MPLCONFIGDIR=str(scratch / "matplotlib"),
+                   MATPLOTLIBRC=str(ROOT / "matplotlibrc"),
                    PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1",
                    OMP_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1")
+        # Exercise the documented launcher from outside the repository with a chapter-local input file.
+        subprocess.run([sys.executable, str(ROOT / "run_example.py"), "--headless", "Pex4_21"],
+                       cwd=scratch, env=env, check=True)
         def run(script):
             with tempfile.TemporaryDirectory(dir=scratch) as tmp:
                 work = Path(tmp)
@@ -229,7 +254,7 @@ def main():
                     proc = subprocess.run(
                         [sys.executable, "-P", "-s", "-B", str(Path(__file__).resolve()), "--child", script.name],
                         cwd=work, env=env, input=INPUTS.get(script.stem, "") + "\n",
-                        capture_output=True, text=True, errors="replace", timeout=300,
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
                     )
                 except subprocess.TimeoutExpired:
                     print(f"FAIL {script.name}: timed out", flush=True)

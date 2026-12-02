@@ -1,4 +1,5 @@
 #程序文件Pex20_18.py
+from display_support import show_image
 import qrcode
 qr=qrcode.QRCode(
     version=1, #二维码的尺寸大小，取值范围为1-40
@@ -9,4 +10,4 @@ qr=qrcode.QRCode(
 qr.add_data("https://www.python.org/")  #设置二维码数据
 qr.make(fit=True)  #必要时增大二维码版本以容纳数据
 img=qr.make_image(fill_color="green", back_color="white")
-img.show(); img.save("figure20_18.png")  #显示并保存二维码
+show_image(img); img.save("figure20_18.png")  #显示并保存二维码

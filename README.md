@@ -1,28 +1,59 @@
-# Python 数学建模例题 · Python 3.15
+# Python 数学建模例题
 
-本仓库收录 20 章、348 个教材脚本，以及一个共用字体模块。当前目标是 **CPython 3.15.2**。第 3 章和第 4 章直接使用 3.15 新增的标准库函数和语法。使用 Python 3.12 的读者可以下载此前已验证的版本。[Python 3.12 版](https://github.com/liyiliuxingyu/Python-MEM-PD/tree/4ddef30b0d00f1c19311fbe553c2f44fa4ca8a0d) · [Python 3.15 官方新特性](https://docs.python.org/3.15/whatsnew/3.15.html)
+本仓库有 20 章、348 个教材脚本和一个共用字体模块。当前主线使用 CPython 3.12、3.13、3.14 和 3.15。默认开发版本为 3.15.2。每个例题保留同一个文件名，用正在运行的 Python 选择相应实现。
 
-## 运行例题
+## 查例题并运行
 
-以下命令适用于 Linux。每章的脚本默认从当前工作目录读取数据，请先进入相应章节。只运行第 8 章人口预测例题时，安装 NumPy 和 SciPy 即可。
+在仓库根目录运行以下命令。启动器会进入例题所在章节读取原始数据，生成的图片、表格也写入该章。仍可进入章节目录直接运行对应的 `.py` 文件。
 
 ```sh
-python3.15 -m venv .venv
-. .venv/bin/activate
-python -m pip install numpy==2.5.5 scipy==1.18.1
-cd "08第8章  微分方程模型"
-python Pex8_10_1.py
+python run_example.py --list --tested
+python run_example.py --list --group solver
+python run_example.py --info Pex6_7
+python run_example.py Pex3_21
+python run_example.py --headless Pex20_2
 ```
 
-全库依赖见 [requirements.txt](requirements.txt)。部分例题需要第三方 Python 包以外的软件。Ubuntu 的系统依赖和安装命令见 [GitHub Actions 配置](.github/workflows/python315.yml)。第 5、6 章部分整数规划调用 GLPK_MI；从源码安装 CVXOPT 需要 GLPK 开发文件，并在安装时设置 `CVXOPT_BUILD_GLPK=1`。第 6 章整数二次规划使用 SCIP，由清单中的 PySCIPOpt 提供。第 4 章箱线图需要简体中文字体，CI 使用 Noto Sans CJK SC（`fonts-noto-cjk`），也可使用文泉驿正黑。外部 LaTeX 绘图需要 LaTeX、dvipng 和相关字体包。第 20 章的桌面视频例题使用 OpenCV 窗口，中文字体例题可使用宋体或 Noto Serif CJK SC。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。
+`--list` 列出全部章节文件；`--tested` 按本机 Python 系列、系统与架构筛出对应 CI 组合覆盖的文件；`--group` 可选 `base`、`solver` 或 `tex`。其中 326 份使用基础依赖，11 份另需优化求解器，12 份启用了外部 LaTeX。`Pex17_2` 请先运行 `Pex17_1` 生成距离表。
 
-## 新版 Python 在例题中的用法
+**Windows PowerShell**（以下用 3.14 举例，改版本号即可选择另一已安装的解释器）
 
-| 例题 | 写法 | 作用 |
-|---|---|---|
-| `Pex3_21.py` 二分法 | `math.signbit(fa) == math.signbit(fc)`（3.15） | 比较函数值的符号。两个极小的异号浮点数相乘可能下溢成负零，直接比较符号仍能选对半区。 |
-| `Pex4_24.py` 双因素方差分析 | `np.array([*row for row in observations])`（3.15） | 按行展开六组观测，保持与因子编码的对应关系，省去创建二维数组再调用 `flatten()` 的步骤。 |
-| `Pex8_10_1.py` 人口预测 | `batched(lines, 2, strict=True)`（严格模式自 3.13 起）和 `zip(..., strict=True)` | 每两行是年份和人口，每组内逐项配对。文件末尾缺行或一组内数量不等都会当场报错。 |
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements/compat.txt
+.\.venv\Scripts\python.exe run_example.py --headless Pex8_10_1
+```
+
+**Linux 和 macOS**（同样以 3.14 为例）
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements/compat.txt
+.venv/bin/python run_example.py --headless Pex8_10_1
+```
+
+求解器例题使用根目录的 `requirements.txt`。Python 3.12–3.14 可用 `python -m pip install --only-binary=:all: -r requirements.txt` 安装完整 Python 依赖。请使用各系列较新的补丁版本，NetworkX 3.7 排除了 3.14.1。Python 3.15 的固定版本 CVXOPT、CVXPY 需要源码构建。Ubuntu 的系统包、GLPK 编译选项及求解验证可直接查看 [CI 配置](.github/workflows/python315.yml)。[基础依赖](requirements/compat.txt) · [完整依赖](requirements.txt)
+
+## Python 版本怎样影响代码
+
+| 例题 | Python 3.12 | Python 3.13、3.14 | Python 3.15 |
+|---|---|---|---|
+| `Pex3_21` 二分法 | `math.copysign` 检查符号 | 同 3.12 | `math.signbit` 直接读取符号位 |
+| `Pex8_10_1` 人口记录 | `batched(lines, 2)` 配合二元解包，末尾缺行会报错 | `batched(lines, 2, strict=True)` 检查缺行 | 同 3.13 |
+| `Pex4_24` 双因素方差分析 | `np.asarray(observations).ravel()` 按行展开 | 同 3.12 | 同 3.12 |
+
+二分法比较函数值符号，避免将两个极小数相乘造成下溢。人口例还用 `zip(..., strict=True)` 检查年份与人口的个数。方差分析在四个版本上都能直接解析，并验证观测顺序、自由度和平方和。[math 文档](https://docs.python.org/3.15/library/math.html#math.signbit) · [itertools 文档](https://docs.python.org/3.15/library/itertools.html#itertools.batched)
+
+## 操作系统差异
+
+| 项目 | Windows | Linux | macOS |
+|---|---|---|---|
+| `Pex2_28` 文件系统根目录 | 当前盘符或 UNC 网络共享的根 | `/` | `/` |
+| Matplotlib 简体中文标签 | 微软雅黑、黑体 | Noto Sans CJK SC、思源黑体或文泉驿正黑 | 苹方简、黑体简 |
+| 第 20 章 Pillow 中文文字 | 宋体或微软雅黑 | Noto CJK 的简体中文字面 | 按字面名称选择 Songti SC 或 PingFang SC |
+| 无窗口绘图、视频抽帧 | 通过启动器加 `--headless` | 同左；第 20 章会自动识别无显示服务的环境 | 通过启动器加 `--headless` |
+
+第 20 章可用 `PYTHON_MEM_PD_FONT` 设置 Pillow 字体文件。若是 TTC 字体集合，可用 `PYTHON_MEM_PD_FONT_INDEX` 设置字面索引（从 0 起）。OpenCV 静态图像用 Python 打开 Unicode 路径再编解码。`Pex2_22` 使用固定的小端 32 位整数，三个系统可互读同一份 24 字节的教材数据。外部 LaTeX 例题还需要可执行的 `latex`、`dvipng` 和相应字体包，即使在无窗口模式下保存图片也有此依赖。
 
 第 9 章 `Pex9_2.py` 用 `rankdata(a, axis=0)` 逐列求秩。第 10 章 `mydijkstra.py` 保留手写的最短路径算法，七个例题共用其实现。第 20 章 `Pex20_3.py` 用同一个循环绘制九种颜色空间。
 
@@ -38,9 +69,17 @@ python Pex8_10_1.py
 
 ## 验证范围
 
-本轮以 Ubuntu 24.04、CPython 3.15.2 检查 349 份章节源码。选用的科学计算依赖已固定在清单中。每次验证先检查依赖完整性并实际求解一个 GLPK_MI 整数模型，再编译并运行各章示例。运行结果见 [GitHub Actions](../../actions/workflows/python315.yml)。
+CI 在原生系统上编译全部章节源码，并按下表运行例题。表格每格为独立运行的章节文件数。
 
-验证在临时目录内运行每个脚本，使用原章节数据及固定的交互输入。Matplotlib 使用 Agg 后端，Pillow 和 OpenCV 的桌面显示调用在测试中拦截。检查包含二分法下溢与浮点边界、方差分析的自由度和平方和、人口记录缺项，以及仓库视频的 174 个可解码帧。在 Python 3.15 迁移中曾报错的六个例题还有以下检查。
+| CI 平台 | Python 3.12 | 3.13 | 3.14 | 3.15 |
+|---|---:|---:|---:|---:|
+| Ubuntu 24.04，x86-64 | 349 | 349 | 349 | 349 |
+| Windows Server 2025，x64 | 337 | 337 | 337 | 326 |
+| macOS 15，Apple Silicon | 337 | 337 | 337 | 326 |
+
+337 = 基础组 + 求解器组，349 再包含 12 份外部 LaTeX 例题。Windows 与 macOS 的 3.15 组合验证预编译基础依赖，求解器源码构建和这两个系统的外部 TeX 安装尚未纳入 CI。Apple Silicon 上，清单固定的 OpenCV 预编译包要求 macOS 15 或更高版本。[各组合测试结果](../../actions/workflows/python315.yml)
+
+每个脚本在临时目录中运行，使用教材原始数据和固定交互输入。Matplotlib 使用 Agg 后端，第 20 章走程序自身的无窗口分支。检查包括二分法的下溢和浮点边界、方差分析的自由度与平方和、人口记录缺行、简体中文字体字形、Unicode 图像路径和视频的 174 帧。桌面弹窗和按键需在有图形会话的设备上操作。在 Python 3.15 迁移中曾报错的六个例题还有以下检查。
 
 | 例题 | 使用教材原数据核对的结果 |
 |---|---|
@@ -49,4 +88,4 @@ python Pex8_10_1.py
 | `Pex6_7.py` | 检查 SCIP 确认最优、解满足整数及线性约束，且按原目标函数重算得到 −17。 |
 | `Pex11_11.py`、`Pex11_12.py` | 核对 7 个对象的 21 个距离、两种方法各自的 6 次合并及图上的编号。单链接与全链接的最后合并高度分别约为 1.016029 和 1.572033。 |
 
-可在已装好依赖的仓库根目录重跑 `python .github/scripts/verify_examples.py`。验证覆盖 Linux 命令行入口，未验证 Windows 桌面显示。
+在已装好依赖的环境里运行 `python .github/scripts/verify_examples.py --profile base` 可重跑基础组。参数换成 `no-tex` 会加入求解器，换成 `full` 会再加入外部 LaTeX。

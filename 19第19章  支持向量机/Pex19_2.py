@@ -1,7 +1,12 @@
 #程序文件Pex19_2.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import numpy as np
 import pylab as plt
 from sklearn.svm import SVR 
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
 
 np.random.seed(123)
 x=np.arange(200).reshape(-1,1)
@@ -13,7 +18,7 @@ print("原始数据与预测值前15个值对比：")
 for actual, predicted in zip(y[:15], pred_y[:15]):
     print(actual, predicted)
 
-plt.rc('font', family='SimHei', size=15)
+plt.rc('font', size=15)
 plt.scatter(x, y, s=5, color="blue", label="原始数据")
 plt.plot(x, pred_y, '-r*',lw=1.5, label="预测值")
 plt.legend(loc=1)

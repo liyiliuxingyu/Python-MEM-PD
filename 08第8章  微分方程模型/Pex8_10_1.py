@@ -1,4 +1,5 @@
 #程序文件Pex8_10_1.py
+import sys
 from itertools import batched
 
 import numpy as np
@@ -6,7 +7,11 @@ from scipy.optimize import curve_fit
 
 def read_observations(lines):
     """逐年读取观测，年份与人口在每组内一一对应。"""
-    for year_line, population_line in batched(lines, 2, strict=True):
+    if sys.version_info >= (3, 13):
+        pairs = batched(lines, 2, strict=True)
+    else:
+        pairs = batched(lines, 2)  # 3.12 中末组缺行时，下面的二元解包会报错。
+    for year_line, population_line in pairs:
         years = map(int, year_line.split())
         population = map(float, population_line.split())
         yield from zip(years, population, strict=True)

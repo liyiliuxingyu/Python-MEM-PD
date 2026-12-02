@@ -1,8 +1,13 @@
 #程序文件Pan11_1.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import numpy as np; import pandas as pd
 from sklearn import decomposition as dc
 from scipy.stats import zscore
 import matplotlib.pyplot as plt
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
 c=pd.read_excel("Pan11_1_1.xlsx",usecols=np.arange(1,7))
 c = c.to_numpy(dtype=float)
 d=zscore(c)          #数据标准化
@@ -23,7 +28,7 @@ pdf=pd.DataFrame(np.c_[dd,df,tf,np.arange(1, len(c) + 1)],columns=['f1','f2','yf
 spdf1=pdf.sort_values(by='yf',ascending = False)  #y因子总分从高到低排序
 spdf2=pdf.sort_values(by='tf',ascending=False)  #实分总分从高到低排序
 print("排序结果为：\n",spdf1,'\n',spdf2)
-plt.rc('font',family='SimHei'); plt.rc('axes',unicode_minus=False)
+plt.rc('axes',unicode_minus=False)
 plt.plot(dd[:,0],dd[:,1],'.')
 for student, (x, y) in enumerate(dd, start=1):
     plt.text(x, y + 0.03, f"A{student}")

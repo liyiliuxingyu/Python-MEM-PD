@@ -1,4 +1,5 @@
 #程序文件Pex20_19.py
+from display_support import show_image
 from PIL import Image
 import qrcode
 qr=qrcode.QRCode(
@@ -16,7 +17,7 @@ height = min(icon.height, img.height // 4)
 icon = icon.resize((width, height))
 position = ((img.width - width) // 2, (img.height - height) // 2)
 img.paste(icon, position)  # 将图标粘贴到二维码的中心位置
-img.show(); img.save("figure20_19.png")
+show_image(img); img.save("figure20_19.png")
     
 
 

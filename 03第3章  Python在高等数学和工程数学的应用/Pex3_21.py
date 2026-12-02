@@ -1,5 +1,13 @@
 #程序文件Pex3_21.py
-from math import isfinite, signbit
+from math import isfinite
+
+try:
+    from math import signbit  # Python 3.15 起提供
+except ImportError:
+    from math import copysign
+
+    def signbit(x):
+        return copysign(1.0, x) < 0
 
 import numpy as np
 from scipy.optimize import fsolve

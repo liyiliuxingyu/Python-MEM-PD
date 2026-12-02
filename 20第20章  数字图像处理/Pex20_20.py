@@ -1,4 +1,5 @@
 # 程序文件 Pex20_20.py
+from display_support import show_image
 from collections import deque
 from pathlib import Path
 
@@ -43,4 +44,4 @@ while remaining:
 
 print(np.array(order))
 assembled = np.hstack([pieces[i] for i in order])
-Image.fromarray(assembled).show()
+show_image(Image.fromarray(assembled))

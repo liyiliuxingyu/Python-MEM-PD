@@ -1,14 +1,19 @@
 #程序文件Pex11_14.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import pandas as pd
 from sklearn.cluster import KMeans
 import matplotlib.pyplot as plt
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
 a=pd.read_csv("iris.csv")
 b = a.drop(columns="Species")
 md = KMeans(3)
 labels = md.fit_predict(b)
 b['cluster']=labels  #数据框b添加一个列变量cluster
 c=b.cluster.value_counts()  #各类频数统计
-plt.rc('font',family='SimHei'); plt.rc('font',size=16)
+plt.rc('font',size=16)
 styles = ["^r", ".k", "*b"]
 plt.subplot(121)
 for cluster, style in enumerate(styles):

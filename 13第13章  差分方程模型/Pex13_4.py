@@ -1,8 +1,13 @@
 #程序文件Pex13_4.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import numpy as np
 from numpy.linalg import eig, inv
 from matplotlib.pyplot import bar, show, legend, rc, plot
-rc('font',size=16); rc('font',family='SimHei')
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+rc('font',size=16)
 L=np.array([[0,4,3],[0.5,0,0],[0,0.25,0]])
 X = np.full(3, 1000.0)
 TX = np.zeros((3, 5))

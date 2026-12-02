@@ -1,8 +1,13 @@
 #程序文件Pex17_5.py
+from pathlib import Path
+
+from matplotlib import rc_file
 from sklearn.neural_network import MLPRegressor
 from numpy import array, loadtxt
 import matplotlib.pyplot as plt
-plt.rc('font', size=15, family='SimHei')
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+plt.rc('font', size=15)
 a = loadtxt("Pdata17_5.txt")
 x0 = a[:, :3]
 x = array([[73.39, 3.9635, 0.988], [75.55, 4.0975, 1.0268]])

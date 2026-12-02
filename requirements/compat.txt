@@ -1,0 +1,15 @@
+# 不使用 CVXPY、CVXOPT 或 SCIP 的例题所需的 Python 包。
+numpy==2.5.5
+scipy==1.18.1
+sympy==1.14.0
+pandas==3.1.2
+matplotlib==3.11.2
+scikit-learn==1.9.1
+statsmodels==0.15.0
+networkx==3.7
+scikit-fuzzy==0.5.0
+openpyxl==3.1.5
+XlsxWriter==3.2.9
+pillow==13.0.0
+qrcode==8.2
+opencv-python==5.1.0.95

@@ -1,4 +1,4 @@
-name: Python 3.15 examples
+name: Python chapter examples
 on:
   workflow_dispatch:
   push:
@@ -6,20 +6,27 @@ on:
       - '**.py'
       - '.python-version'
       - 'requirements.txt'
+      - 'requirements/**'
+      - 'matplotlibrc'
       - '.github/workflows/python315.yml'
 
 permissions:
   contents: read
 
+env:
+  MPLBACKEND: Agg
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   examples:
+    name: ubuntu-24.04 / Python 3.15 (full)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: "2"
       MAKEFLAGS: "-j2"
       CVXOPT_BUILD_GLPK: "1"
-      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -44,3 +51,61 @@ jobs:
           PY
       - name: Run chapter examples with their original data
         run: python .github/scripts/verify_examples.py
+
+  compatibility:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+        python: ['3.12', '3.13', '3.14', '3.15']
+        exclude:
+          # The full Ubuntu 3.15 job above also builds CVXOPT with GLPK.
+          - os: ubuntu-24.04
+            python: '3.15'
+    env:
+      REQUIREMENTS_FILE: ${{ matrix.python == '3.15' && 'requirements/compat.txt' || 'requirements.txt' }}
+      EXAMPLE_PROFILE: ${{ matrix.os == 'ubuntu-24.04' && 'full' || matrix.python == '3.15' && 'base' || 'no-tex' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ runner.os == 'macOS' && 'arm64' || 'x64' }}
+          check-latest: true
+      - name: Install Linux fonts, OpenCV system libraries and TeX
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-wqy-zenhei libgl1 libsm6 libxext6 libxrender1 texlive-latex-extra cm-super dvipng
+      - name: Install Python dependencies for the selected profile
+        run: |
+          python -m pip install --only-binary=:all: -r "${{ env.REQUIREMENTS_FILE }}"
+          python -m pip check
+      - name: Make Noto Sans CJK SC available alongside native fonts
+        if: runner.os != 'Linux'
+        shell: python {0}
+        run: |
+          import os
+          from pathlib import Path
+          import sys
+          from urllib.request import urlretrieve
+
+          filename = "NotoSansCJKsc-Regular.otf"
+          if sys.platform == "win32":
+              directory = Path(os.environ["WINDIR"]) / "Fonts"
+          else:
+              directory = Path.home() / "Library" / "Fonts"
+          directory.mkdir(parents=True, exist_ok=True)
+          commit = "f8d157532fbfaeda587e826d4cd5b21a49186f7c"
+          url = f"https://raw.githubusercontent.com/notofonts/noto-cjk/{commit}/Sans/OTF/SimplifiedChinese/{filename}"
+          urlretrieve(url, directory / filename)
+          if sys.platform == "win32":
+              import winreg
+              key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+              with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key, 0, winreg.KEY_SET_VALUE) as fonts:
+                  winreg.SetValueEx(fonts, "Noto Sans CJK SC Regular (OpenType)", 0, winreg.REG_SZ, filename)
+      - name: Run chapter examples with their original data
+        run: python .github/scripts/verify_examples.py --profile "${{ env.EXAMPLE_PROFILE }}"

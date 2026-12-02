@@ -1,4 +1,5 @@
 # 程序文件Pex20_16.py
+from display_support import show_image
 from PIL import Image, ImageDraw
 from example_font import example_font
 
@@ -10,5 +11,5 @@ c.text(
     (b.size[0] - 500, b.size[1] - 150), "玉龙雪山", font=fnt, fill=(255, 255, 255, 255)
 )  # (255,255,255,255)为白色，不透明
 d = Image.alpha_composite(a, b)  # 合并两个图像
-d.show()
+show_image(d)
 d.save("figure20_16.png")

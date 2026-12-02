@@ -1,6 +1,11 @@
 #程序文件Pex13_5_1.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import matplotlib.pyplot as plt
-plt.rc('font', family='SimHei'); plt.rc('font',size=16) 
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+plt.rc('font',size=16)
 def fun(delta,*s):
     weight = 100
     weights = []

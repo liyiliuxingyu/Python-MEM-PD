@@ -1,0 +1,3 @@
+# 教材图表优先使用系统上已安装的简体中文字体。
+font.family: sans-serif
+font.sans-serif: Microsoft YaHei, SimHei, PingFang SC, Heiti SC, Noto Sans CJK SC, Source Han Sans SC, Noto Sans SC, WenQuanYi Zen Hei, DejaVu Sans

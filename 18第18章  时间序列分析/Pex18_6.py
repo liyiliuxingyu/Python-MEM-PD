@@ -1,11 +1,16 @@
 #程序文件Pex18_6.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import pandas as pd
 from statsmodels.graphics.tsaplots import plot_acf
 import matplotlib.pyplot as plt
 from statsmodels.tsa.arima.model import ARIMA
 
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+
 plt.rc('axes',unicode_minus=False)
-plt.rc('font',size=16); plt.rc('font',family='SimHei')
+plt.rc('font',size=16)
 df=pd.read_csv('austa.csv')
 plt.subplot(121); plt.plot(df.value.diff())
 plt.title('一次差分')

@@ -1,9 +1,8 @@
 #程序文件Pex2_28.py
-import os
 from pathlib import Path
 
-# Windows 例题查看 C 盘，其他系统查看文件系统根目录。
-root = Path("C:/") if os.name == "nt" else Path("/")
-print(os.listdir(root))
+current = Path.cwd()
+root = Path(current.anchor)  # 当前盘符、网络共享或 Unix 文件系统的根目录
+print([entry.name for entry in root.iterdir()])
 print("-------------------------------------")
-print(os.listdir("."))
+print([entry.name for entry in current.iterdir()])

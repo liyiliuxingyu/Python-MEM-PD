@@ -1,8 +1,10 @@
 # 程序文件 Pex20_3.py
 import cv2
-import matplotlib.pyplot as plt
+from display_support import pyplot, read_image, show_plot
 
-bgr = cv2.imread("peppers.png")
+plt = pyplot()
+
+bgr = read_image("peppers.png")
 panels = [
     ("BGR", bgr),
     ("RGB", cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)),
@@ -20,4 +22,4 @@ for ax, (title, image) in zip(axes.flat, panels):
     ax.set_title(title)
     ax.set_axis_off()
 
-plt.show()
+show_plot(plt)

@@ -1,7 +1,12 @@
 #程序文件Pex13_6.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import numpy as np
 from matplotlib.pyplot import rc, plot, show, legend
-rc('font',size=16); rc('font',family='SimHei')
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+rc('font',size=16)
 a=np.loadtxt("Pdata13_6.txt"); 
 years = np.arange(len(a))
 plot(years, a, '*'); show()

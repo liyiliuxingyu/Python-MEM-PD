@@ -1,4 +1,5 @@
 #程序文件Pex20_15.py
+from display_support import show_image
 from PIL import Image, ImageDraw
 from example_font import example_font
 from numpy.random import randint,random
@@ -36,7 +37,7 @@ def drawStr():  #绘制字符
     print(Str)
 
 createLines(6); createPoints(0.15); drawStr()
-a.show(); a.save("figure20_15.png")
+show_image(a); a.save("figure20_15.png")
 
 
 

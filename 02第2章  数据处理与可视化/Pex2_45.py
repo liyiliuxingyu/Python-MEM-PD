@@ -1,12 +1,15 @@
 #程序文件Pex2_45.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import matplotlib.pyplot as plt
 import pandas as pd
 
 
 def plot_orders(transport_order=None):
+    rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
     orders = pd.read_excel("Trade.xlsx")
     orders_2012 = orders.loc[orders.Date.dt.year == 2012]
-    plt.rc("font", family="SimHei")
 
     ax1 = plt.subplot(2, 3, 1)
     proportions = orders_2012.Order_Class.value_counts(normalize=True)

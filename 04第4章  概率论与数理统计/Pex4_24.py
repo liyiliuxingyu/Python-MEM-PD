@@ -6,7 +6,7 @@ observations = [
     [9, 10, 7, 6], [7, 8, 11, 10],
     [5, 13, 12, 14], [11, 14, 13, 10],
 ]
-y = np.array([*row for row in observations])
+y = np.asarray(observations).ravel()  # 按行排列观测，与下面的因子编码对应
 A = np.tile(np.arange(1, 5), 6)
 B = np.repeat(np.arange(1, 4), 8)
 d={'x1':A,'x2':B,'y':y}

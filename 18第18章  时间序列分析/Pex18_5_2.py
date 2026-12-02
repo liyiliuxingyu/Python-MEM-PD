@@ -1,11 +1,16 @@
 #程序文件Pex18_5_2.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import pandas as pd
 from statsmodels.tsa.arima.model import ARIMA
 import matplotlib.pyplot as plt
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+
 plt.rc('axes',unicode_minus=False)
-plt.rc('font',family='SimHei'); plt.rc('font',size=16)
+plt.rc('font',size=16)
 d=pd.read_csv('sunspots.csv'); dd=d['counts']
 years=d['year'].values.astype(int)
 plt.plot(years,dd.values,'-*'); plt.figure()

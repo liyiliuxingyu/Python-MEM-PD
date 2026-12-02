@@ -1,8 +1,13 @@
 #程序文件Pex15_2.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import numpy as np
 import sympy as sp
 from matplotlib.pyplot import plot,show,rc,legend,xticks
-rc('font',size=16); rc('font',family='SimHei')
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+rc('font',size=16)
 x0=np.array([25723,30379,34473,38485,40514,42400,48337])
 n=len(x0); jibi=x0[:-1]/x0[1:]  #求级比
 bd1=[jibi.min(),jibi.max()]    #求级比范围

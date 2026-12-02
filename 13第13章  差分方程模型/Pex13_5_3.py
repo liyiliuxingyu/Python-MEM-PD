@@ -1,5 +1,10 @@
 #程序文件Pex13_5_3.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import matplotlib.pyplot as plt
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
 
 def fun(delta, *styles):
     weight = 100
@@ -20,7 +25,7 @@ def fun(delta, *styles):
 def fun2(datas,labels):
     for data, style in datas:
         fun(data, style)
-    plt.legend(labels, prop={'family': 'SimHei', 'size': 16})
+    plt.legend(labels, fontsize=16)
     plt.show()
 
 fun2([(0.975,"s-"),(0.97,"*-")],("正常代谢","增加运动"))

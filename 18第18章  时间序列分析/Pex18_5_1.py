@@ -1,8 +1,13 @@
 #程序文件Pex18_5_1.py
+from pathlib import Path
+
+from matplotlib import rc_file
 import pandas as pd
 from statsmodels.tsa.arima.model import ARIMA
 import matplotlib.pyplot as plt
-plt.rc('font',family='SimHei'); plt.rc('font',size=16)
+
+rc_file(Path(__file__).resolve().parents[1] / "matplotlibrc", use_default_template=False)
+plt.rc('font',size=16)
 d = pd.read_csv('sunspots.csv')
 counts = d['counts']
 md = ARIMA(counts, order=(9, 0, 1)).fit(method_kwargs={"maxiter": 500})
