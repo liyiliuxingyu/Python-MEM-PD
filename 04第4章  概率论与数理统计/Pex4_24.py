@@ -1,9 +1,12 @@
 #程序文件Pex4_24.py
 import numpy as np
 import statsmodels.api as sm
-y=np.array([[11, 11, 13, 10], [10, 11, 9, 12],
-         [9, 10, 7, 6], [7, 8, 11, 10],
-         [5, 13, 12, 14], [11, 14, 13, 10]]).flatten()
+observations = [
+    [11, 11, 13, 10], [10, 11, 9, 12],
+    [9, 10, 7, 6], [7, 8, 11, 10],
+    [5, 13, 12, 14], [11, 14, 13, 10],
+]
+y = np.array([*row for row in observations])
 A = np.tile(np.arange(1, 5), 6)
 B = np.repeat(np.arange(1, 4), 8)
 d={'x1':A,'x2':B,'y':y}

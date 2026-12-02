@@ -1,14 +1,38 @@
 #程序文件Pex3_21.py
+from math import isfinite, signbit
+
 import numpy as np
 from scipy.optimize import fsolve
 
-def binary_search(f, eps, a, b):  #二分法函数
-    c=(a+b)/2
-    while np.abs(f(c))>eps:
-        if f(a)*f(c)<0: b=c
-        else: a=c
-        c=(a+b)/2
-    return c
+def binary_search(f, eps, a, b):
+    """用二分法找到函数值绝对值不超过 eps 的点。"""
+    if not (isfinite(a) and isfinite(b) and a <= b and isfinite(eps) and eps >= 0):
+        raise ValueError("区间端点须有限且有序，误差限须有限且非负")
+
+    def value(x):
+        y = f(x)
+        if not isfinite(y):
+            raise ValueError("函数值须为有限实数")
+        return y
+
+    fa, fb = value(a), value(b)
+    if fa != 0 and fb != 0 and signbit(fa) == signbit(fb):
+        raise ValueError("区间两端的函数值须异号，或至少一端为零")
+    if min(abs(fa), abs(fb)) <= eps:
+        return a if abs(fa) <= abs(fb) else b
+
+    while True:
+        # 根据端点的符号选择中点公式，避免大数相加或相减时溢出。
+        c = (a + b) / 2 if a <= 0 <= b else a + (b - a) / 2
+        if c == a or c == b:
+            raise ArithmeticError("浮点精度不足以达到给定误差限")
+        fc = value(c)
+        if abs(fc) <= eps:
+            return c
+        if signbit(fa) == signbit(fc):
+            a, fa = c, fc
+        else:
+            b = c
 
 def newton_iter(f, eps, x0, dx=1E-8):  #牛顿迭代法函数
     def df(x):  # 用中心差分近似导数
