@@ -1,13 +1,17 @@
-#程序文件Pex11_12.py
-import numpy as np
-from sklearn import preprocessing as pp
-import scipy.cluster.hierarchy as sch
-from scipy.spatial import distance
+# 程序文件 Pex11_12.py
 import matplotlib.pyplot as plt
-a=np.loadtxt("Pdata11_11.txt")
-b=pp.minmax_scale(a.T)   #数据规格化
-d = distance.pdist(b)  #求对象之间的两两距离向量
-z=sch.linkage(d,'complete'); print(z)  #进行聚类并显示
-s = [str(i) for i in range(1, len(b) + 1)]
-plt.rc('font',size=16)
-sch.dendrogram(z,labels=s); plt.show()  #画聚类图
+import numpy as np
+from scipy.cluster import hierarchy
+from scipy.spatial import distance
+from sklearn.preprocessing import minmax_scale
+
+# 原表每列是一个对象，转置后按特征进行极差标准化。
+a = np.loadtxt("Pdata11_11.txt")
+b = minmax_scale(a.T)
+d = distance.pdist(b)
+z = hierarchy.linkage(d, method="complete")
+print(z)
+
+plt.rc("font", size=16)
+hierarchy.dendrogram(z, labels=[str(i) for i in range(1, len(b) + 1)])
+plt.show()

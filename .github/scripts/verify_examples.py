@@ -18,6 +18,65 @@ INPUTS = {
 }
 
 
+BOXPLOT_CASES = {
+    # Each group gives its whiskers, quartiles, median and sorted outliers.
+    "Pex4_9.py": ("figure4_9.png", ["女子", "男子"], [
+        (2.7, 3.2, 3.5, 3.7, 4.2, []),
+        (4.1, 4.7, 5.3, 5.8, 6.7, []),
+    ]),
+    "Pex4_10.py": ("figure4_10.png", ["身高", "体重"], [
+        (158, 167, 170, 173, 182, [155, 184, 186]),
+        (47, 57, 62, 65.25, 77, []),
+    ]),
+}
+
+
+def check_boxplot(name):
+    from unittest.mock import patch
+    from matplotlib.axes import Axes
+    from PIL import Image
+    import numpy as np
+
+    filename, labels, groups = BOXPLOT_CASES[name]
+    output = Path(filename)
+    assert not output.exists(), f"Expected a clean output location for {filename}"
+    drawn = []
+    original_bxp = Axes.bxp
+
+    def capture_boxes(ax, *args, **kwargs):
+        artists = original_bxp(ax, *args, **kwargs)
+        drawn.append((ax, artists))
+        return artists
+
+    with warnings.catch_warnings(), patch.object(Axes, "bxp", capture_boxes):
+        warnings.filterwarnings("error", message=r".*glyph.*missing.*")
+        runpy.run_path(name, run_name="__main__")
+        (ax, artists), = drawn
+        ax.figure.canvas.draw()
+
+    ticks = ax.get_xticklabels()
+    assert [tick.get_text() for tick in ticks if tick.get_visible()] == labels
+    assert len(artists["boxes"]) == len(groups)
+    for i, (low, q1, median, q3, high, outliers) in enumerate(groups):
+        box = artists["boxes"][i].get_ydata()
+        np.testing.assert_allclose([min(box), max(box)], [q1, q3])
+        lower, upper = artists["whiskers"][2 * i:2 * i + 2]
+        np.testing.assert_allclose(lower.get_ydata(), [q1, low])
+        np.testing.assert_allclose(upper.get_ydata(), [q3, high])
+        middle = artists["medians"][i]
+        np.testing.assert_allclose(middle.get_ydata(), [median, median])
+        np.testing.assert_allclose(np.mean(middle.get_xdata()), ax.get_xticks()[i])
+        np.testing.assert_allclose(np.sort(artists["fliers"][i].get_ydata()), outliers)
+
+    with Image.open(output) as png:
+        assert png.format == "PNG"
+        png.load()
+        np.testing.assert_allclose(png.info["dpi"], [500, 500], atol=0.02, rtol=0)
+        np.testing.assert_allclose(png.size, ax.figure.get_size_inches() * 500, atol=1, rtol=0)
+        darkest, lightest = png.convert("L").getextrema()
+        assert darkest < lightest, f"{filename} contains a single brightness level"
+
+
 def check_bisection(solve):
     from math import inf, nextafter
     assert solve(lambda x: 1e-200 * (x - 0.25), 1e-214, 0, 1) == 0.25
@@ -53,6 +112,9 @@ def run_child(name):
         cv2.waitKey = lambda *args: -1
         cv2.destroyAllWindows = lambda: None
 
+    if name in BOXPLOT_CASES:
+        check_boxplot(name)
+        return
     result = runpy.run_path(name, run_name="__main__")
     if name == "Pex3_21.py":
         check_bisection(result["binary_search"])
@@ -64,25 +126,58 @@ def run_child(name):
     elif name == "Pex4_21.py":
         import numpy as np
         from scipy.special import ndtr
-        w = np.sort(result["w"])
-        cdf = ndtr((w - w.mean()) / w.std(ddof=1))
+        weights = np.loadtxt("Pdata4_6_2.txt").reshape(-1, 2)[:, 1]
+        np.testing.assert_array_equal(result["w"], weights)
+        mu, sigma = weights.mean(), weights.std(ddof=1)
+        np.testing.assert_allclose([result["mu"], result["s"]], [mu, sigma])
+        w = np.sort(weights)
+        cdf = ndtr((w - mu) / sigma)
         n = len(w)
         expected = max(np.max(np.arange(1, n + 1) / n - cdf),
                        np.max(cdf - np.arange(n) / n))
         np.testing.assert_allclose(result["statVal"], expected)
+        # Two-sided finite-sample probability for the 100 weights in the textbook.
+        np.testing.assert_allclose(result["pVal"], 0.8561177331775733, rtol=1e-10)
     elif name == "Pex6_7.py":
+        import cvxpy as cp
         import numpy as np
+        assert result["prob"].status == cp.OPTIMAL
         x = np.rint(result["x"].value)
-        np.testing.assert_allclose(result["x"].value, x, atol=1e-5)
+        np.testing.assert_allclose(result["x"].value, x, atol=1e-5, rtol=0)
         assert np.all((x >= 0) & (x <= 99)) and np.all(result["a"] @ x <= result["b"])
         assert result["c1"] @ (x**2) + result["c2"] @ x == -17
         assert abs(result["prob"].value + 17) < 1e-5
     elif name in {"Pex11_11.py", "Pex11_12.py"}:
+        import matplotlib.pyplot as plt
         import numpy as np
-        b = result["b"]
-        expected = [np.linalg.norm(first - second)
-                    for i, first in enumerate(b) for second in b[i + 1:]]
-        np.testing.assert_allclose(result["d"], expected)
+        from scipy.cluster.hierarchy import leaves_list
+        objects = np.loadtxt("Pdata11_11.txt").T
+        scaled = (objects - objects.min(axis=0)) / np.ptp(objects, axis=0)
+        distances = np.linalg.norm(scaled[:, None] - scaled[None, :], axis=2)
+        np.testing.assert_allclose(result["b"], scaled, atol=1e-14)
+        np.testing.assert_allclose(result["d"], distances[np.triu_indices(len(objects), 1)])
+        if name == "Pex11_11.py":
+            np.testing.assert_allclose(result["dd"], distances)
+            # Single linkage on the seven textbook observations.
+            expected = [
+                (3, 4, 0.162581321060, 2), (0, 2, 0.278535637149, 2),
+                (1, 8, 0.356182480171, 3), (5, 6, 0.376265389465, 2),
+                (7, 9, 0.477814584809, 5), (10, 11, 1.016029143183, 7),
+            ]
+        else:
+            # Complete linkage on the same observations.
+            expected = [
+                (3, 4, 0.162581321060, 2), (0, 2, 0.278535637149, 2),
+                (5, 6, 0.376265389465, 2), (1, 8, 0.542907356747, 3),
+                (7, 10, 1.013970331916, 5), (9, 11, 1.572033476597, 7),
+            ]
+        # Swapping the two children of a merge mirrors the drawing of the same tree.
+        z = result["z"]
+        expected = np.asarray(expected)
+        np.testing.assert_array_equal(np.sort(z[:, :2], axis=1), expected[:, :2])
+        np.testing.assert_allclose(z[:, 2:], expected[:, 2:], rtol=1e-10, atol=1e-12)
+        labels = [tick.get_text() for tick in plt.gca().get_xticklabels()]
+        assert labels == [str(i + 1) for i in leaves_list(z)]
     elif name == "Pan11_1.py":
         import numpy as np
         assert np.isrealobj(result["df"]) and np.isrealobj(result["pdf"]["xh"].to_numpy())
@@ -125,6 +220,8 @@ def main():
                 work = Path(tmp)
                 shutil.copytree(script.parent, work, dirs_exist_ok=True,
                                 ignore=shutil.ignore_patterns("__pycache__"))
+                if script.name in BOXPLOT_CASES:
+                    (work / BOXPLOT_CASES[script.name][0]).unlink(missing_ok=True)
                 if script.stem == "Pex17_2":
                     shutil.copy2(scratch / "Pdata17_2.txt", work)
                 try:

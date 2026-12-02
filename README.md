@@ -14,7 +14,7 @@ cd "08第8章  微分方程模型"
 python Pex8_10_1.py
 ```
 
-全库依赖见 [requirements.txt](requirements.txt)。部分例题需要第三方 Python 包以外的软件。Ubuntu 的系统依赖和安装命令见 [GitHub Actions 配置](.github/workflows/python315.yml)。第 5、6 章部分整数规划调用 GLPK_MI；从源码安装 CVXOPT 需要 GLPK 开发文件，并在安装时设置 `CVXOPT_BUILD_GLPK=1`。第 6 章整数二次规划使用 SCIP，由清单中的 PySCIPOpt 提供。外部 LaTeX 绘图需要 LaTeX、dvipng 和相关字体包。第 20 章的桌面视频例题使用 OpenCV 窗口，中文字体例题可使用宋体或 Noto Serif CJK SC。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。
+全库依赖见 [requirements.txt](requirements.txt)。部分例题需要第三方 Python 包以外的软件。Ubuntu 的系统依赖和安装命令见 [GitHub Actions 配置](.github/workflows/python315.yml)。第 5、6 章部分整数规划调用 GLPK_MI；从源码安装 CVXOPT 需要 GLPK 开发文件，并在安装时设置 `CVXOPT_BUILD_GLPK=1`。第 6 章整数二次规划使用 SCIP，由清单中的 PySCIPOpt 提供。第 4 章箱线图需要简体中文字体，Ubuntu 可安装文泉驿正黑（`fonts-wqy-zenhei`）。外部 LaTeX 绘图需要 LaTeX、dvipng 和相关字体包。第 20 章的桌面视频例题使用 OpenCV 窗口，中文字体例题可使用宋体或 Noto Serif CJK SC。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。
 
 ## 新版 Python 在例题中的用法
 
@@ -40,4 +40,13 @@ python Pex8_10_1.py
 
 本轮以 Ubuntu 24.04、CPython 3.15.2 检查 349 份章节源码。选用的科学计算依赖已固定在清单中。每次验证先检查依赖完整性并实际求解一个 GLPK_MI 整数模型，再编译并运行各章示例。运行结果见 [GitHub Actions](../../actions/workflows/python315.yml)。
 
-验证在临时目录内运行每个脚本，使用原章节数据及固定的交互输入。Matplotlib 使用 Agg 后端，Pillow 和 OpenCV 的桌面显示调用在测试中拦截。检查包含二分法下溢与浮点边界、方差分析的自由度和平方和、KS 统计量、整数二次规划的最优值 −17、聚类用的两两距离、人口记录缺项，以及仓库视频的 174 个可解码帧。可在已装好依赖的仓库根目录重跑 `python .github/scripts/verify_examples.py`。验证覆盖 Linux 命令行入口，未验证 Windows 桌面显示。
+验证在临时目录内运行每个脚本，使用原章节数据及固定的交互输入。Matplotlib 使用 Agg 后端，Pillow 和 OpenCV 的桌面显示调用在测试中拦截。检查包含二分法下溢与浮点边界、方差分析的自由度和平方和、人口记录缺项，以及仓库视频的 174 个可解码帧。在 Python 3.15 迁移中曾报错的六个例题还有以下检查。
+
+| 例题 | 使用教材原数据核对的结果 |
+|---|---|
+| `Pex4_9.py`、`Pex4_10.py` | 每次重新生成 500 dpi PNG，检查中文刻度能否绘制，以及每组的中位数、四分位数、上下须和离群点。 |
+| `Pex4_21.py` | 从体重记录独立计算双侧 KS 统计量（约 0.059045），并核对有限样本名义 P 值（约 0.856118）。均值和标准差用同一批数据估计，该 P 值未经估参校正。 |
+| `Pex6_7.py` | 检查 SCIP 确认最优、解满足整数及线性约束，且按原目标函数重算得到 −17。 |
+| `Pex11_11.py`、`Pex11_12.py` | 核对 7 个对象的 21 个距离、两种方法各自的 6 次合并及图上的编号。单链接与全链接的最后合并高度分别约为 1.016029 和 1.572033。 |
+
+可在已装好依赖的仓库根目录重跑 `python .github/scripts/verify_examples.py`。验证覆盖 Linux 命令行入口，未验证 Windows 桌面显示。
