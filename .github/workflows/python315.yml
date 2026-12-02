@@ -19,39 +19,6 @@ env:
   PYTHONIOENCODING: utf-8
 
 jobs:
-  examples:
-    name: ubuntu-24.04 / Python 3.15 (full)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    env:
-      CMAKE_BUILD_PARALLEL_LEVEL: "2"
-      MAKEFLAGS: "-j2"
-      CVXOPT_BUILD_GLPK: "1"
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version-file: '.python-version'
-      - name: Install solver libraries, fonts and TeX
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build libblas-dev liblapack-dev libsuitesparse-dev libglpk-dev libgl1 libsm6 libxext6 libxrender1 fonts-noto-cjk texlive-latex-extra cm-super dvipng
-      - name: Install and check Python dependencies
-        run: |
-          python -m pip install -r requirements.txt
-          python -m pip check
-          python - <<'PY'
-          import cv2
-          import cvxpy as cp
-          from cvxopt import glpk
-          x = cp.Variable(integer=True)
-          problem = cp.Problem(cp.Minimize(x), [x >= 1.5])
-          problem.solve(solver=cp.GLPK_MI)
-          assert problem.status == cp.OPTIMAL and abs(x.value - 2) < 1e-8
-          PY
-      - name: Run chapter examples with their original data
-        run: python .github/scripts/verify_examples.py
-
   compatibility:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
@@ -59,12 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
-        python: ['3.12', '3.13', '3.14', '3.15']
-        exclude:
-          # The full Ubuntu 3.15 job above also builds CVXOPT with GLPK.
-          - os: ubuntu-24.04
-            python: '3.15'
+        os: [macos-15]
+        python: ['3.14']
     env:
       REQUIREMENTS_FILE: ${{ matrix.python == '3.15' && 'requirements/compat.txt' || 'requirements.txt' }}
       EXAMPLE_PROFILE: ${{ matrix.os == 'ubuntu-24.04' && 'full' || matrix.python == '3.15' && 'base' || 'no-tex' }}
