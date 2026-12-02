@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '**.py'
+      - '.python-version'
       - 'requirements.txt'
       - '.github/workflows/python315.yml'
 
@@ -20,10 +21,10 @@ jobs:
       CVXOPT_BUILD_GLPK: "1"
       MPLBACKEND: Agg
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.15.2'
+          python-version-file: '.python-version'
       - name: Install solver libraries, fonts and TeX
         run: |
           sudo apt-get update -qq

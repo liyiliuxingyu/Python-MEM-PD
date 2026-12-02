@@ -61,6 +61,32 @@ def run_child(name):
         table = result["anovat"]
         np.testing.assert_array_equal(table["df"], [3, 2, 6, 12])
         np.testing.assert_allclose(table["sum_sq"], [19.125, 40.083333333333336, 18.25, 57.5])
+    elif name == "Pex4_21.py":
+        import numpy as np
+        from scipy.special import ndtr
+        w = np.sort(result["w"])
+        cdf = ndtr((w - w.mean()) / w.std(ddof=1))
+        n = len(w)
+        expected = max(np.max(np.arange(1, n + 1) / n - cdf),
+                       np.max(cdf - np.arange(n) / n))
+        np.testing.assert_allclose(result["statVal"], expected)
+    elif name == "Pex6_7.py":
+        import numpy as np
+        x = np.rint(result["x"].value)
+        np.testing.assert_allclose(result["x"].value, x, atol=1e-5)
+        assert np.all((x >= 0) & (x <= 99)) and np.all(result["a"] @ x <= result["b"])
+        assert result["c1"] @ (x**2) + result["c2"] @ x == -17
+        assert abs(result["prob"].value + 17) < 1e-5
+    elif name in {"Pex11_11.py", "Pex11_12.py"}:
+        import numpy as np
+        b = result["b"]
+        expected = [np.linalg.norm(first - second)
+                    for i, first in enumerate(b) for second in b[i + 1:]]
+        np.testing.assert_allclose(result["d"], expected)
+    elif name == "Pan11_1.py":
+        import numpy as np
+        assert np.isrealobj(result["df"]) and np.isrealobj(result["pdf"]["xh"].to_numpy())
+        np.testing.assert_allclose(result["val"], np.sort(np.linalg.eigvals(result["r"]).real)[::-1])
     elif name == "Pex8_10_1.py":
         parse = result["read_observations"]
         assert list(parse(["1990 2000", "1.5 2.5"])) == [(1990, 1.5), (2000, 2.5)]

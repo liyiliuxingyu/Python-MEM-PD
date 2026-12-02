@@ -8,7 +8,7 @@ c = c.to_numpy(dtype=float)
 d=zscore(c)          #数据标准化
 r=np.corrcoef(d.T)   #求相关系数矩阵
 pd.DataFrame(r).to_excel('Pan11_1_2.xlsx')
-val,vec=np.linalg.eig(r)
+val = np.linalg.eigvalsh(r)[::-1]  # 实对称相关矩阵的特征值，按降序计算权重
 cs=np.cumsum(val)  #求特征值的累加和
 print("特征值为：",val,"\n累加和为：",cs)
 fa = dc.FactorAnalysis(n_components = 2)  #构建模型

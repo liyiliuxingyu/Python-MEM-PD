@@ -9,6 +9,6 @@ x=cp.Variable(5,integer=True)
 obj=cp.Minimize(c1 @ (x**2) + c2 @ x)
 con=[0<=x, x<=99, a @ x <= b]
 prob = cp.Problem(obj, con)
-prob.solve()
+prob.solve(solver=cp.SCIP)  # SCIP 支持带整数变量的二次目标
 print("最优值为:",prob.value)
 print("最优解为：\n",x.value)

@@ -1,31 +1,32 @@
-# Python 数学建模例题 · Python 3.12 修订版
+# Python 数学建模例题 · Python 3.15
 
-20 章的 348 个原脚本中，208 个做了修改，140 个保留原写法。另加一个供 Pillow 例题共用的字体选择模块。基线是 liyiliuxingyu/Python-MEM-PD 的提交 `5d0e9f779ea956d529bce1bb4f63ed208db81b52`。
+本仓库收录 20 章、348 个教材脚本，以及一个共用字体模块。当前目标是 **CPython 3.15.2**。第 3 章和第 4 章直接使用 3.15 新增的标准库函数和语法。使用 Python 3.12 的读者可以下载此前已验证的版本。[Python 3.12 版](https://github.com/liyiliuxingyu/Python-MEM-PD/tree/4ddef30b0d00f1c19311fbe553c2f44fa4ca8a0d) · [Python 3.15 官方新特性](https://docs.python.org/3.15/whatsnew/3.15.html)
 
 ## 运行例题
 
-在 Python 3.12 虚拟环境中安装依赖，然后进入章节目录运行脚本。下面这个例子只需标准库、NumPy 和 SciPy。要运行其余章节，可以安装清单中的全部依赖。
+以下命令适用于 Linux。每章的脚本默认从当前工作目录读取数据，请先进入相应章节。只运行第 8 章人口预测例题时，安装 NumPy 和 SciPy 即可。
 
 ```sh
-python -m pip install -r requirements.txt
+python3.15 -m venv .venv
+. .venv/bin/activate
+python -m pip install numpy==2.5.5 scipy==1.18.1
 cd "08第8章  微分方程模型"
 python Pex8_10_1.py
 ```
 
-每章有自己的数据文件和辅助模块。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。部分脚本会在当前目录生成或重写示例图表。第 5、6 章的部分规划例题需要 CVXOPT 提供的 GLPK_MI 求解器。启用 `usetex=True` 的图需要可用的 LaTeX、dvipng、type1cm、cm-super 和 underscore。中文图形使用系统字体；第 20 章的 Pillow 示例支持宋体和 Noto Serif CJK SC。桌面视频示例使用 OpenCV 的窗口接口。
+全库依赖见 [requirements.txt](requirements.txt)。部分例题需要第三方 Python 包以外的软件。Ubuntu 的系统依赖和安装命令见 [GitHub Actions 配置](.github/workflows/python315.yml)。第 5、6 章部分整数规划调用 GLPK_MI；从源码安装 CVXOPT 需要 GLPK 开发文件，并在安装时设置 `CVXOPT_BUILD_GLPK=1`。第 6 章整数二次规划使用 SCIP，由清单中的 PySCIPOpt 提供。外部 LaTeX 绘图需要 LaTeX、dvipng 和相关字体包。第 20 章的桌面视频例题使用 OpenCV 窗口，中文字体例题可使用宋体或 Noto Serif CJK SC。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。
 
-## 可以先看哪些代码
+## 新版 Python 在例题中的用法
 
-| 文件 | 改动 |
-|---|---|
-| `Pex8_10_1.py` | Python 3.12 的 `itertools.batched(data, 2)` 每次读一行年份和一行人口。末尾缺少配对行时，解包会报错。 |
-| `Pex10_9.py` | `itertools.pairwise(path)` 的写法用来取相邻顶点，直接得到要画的边。脚本内路径变量名为 `p`。 |
-| `Pex9_2.py` | `rankdata(a, axis=0)` 一次逐列求秩，保留并列值的平均秩。原表的 24 个结果逐项一致。 |
-| `Pex20_3.py` | 九种图像按标题和像素数组配对，用一个循环完成九张子图的显示。 |
-| `mydijkstra.py` | 手写的最短路径算法保留选点、更新距离和还原路径三个步骤。七个例题入口共用实现。 |
-| `Pex20_17.py`、`Pex20_18.py` | 水印图和二维码分别保存为各自的例题编号，两张配图已重新核对。 |
+| 例题 | 写法 | 作用 |
+|---|---|---|
+| `Pex3_21.py` 二分法 | `math.signbit(fa) == math.signbit(fc)`（3.15） | 比较函数值的符号。两个极小的异号浮点数相乘可能下溢成负零，直接比较符号仍能选对半区。 |
+| `Pex4_24.py` 双因素方差分析 | `np.array([*row for row in observations])`（3.15） | 按行展开六组观测，保持与因子编码的对应关系，省去创建二维数组再调用 `flatten()` 的步骤。 |
+| `Pex8_10_1.py` 人口预测 | `batched(lines, 2, strict=True)`（严格模式自 3.13 起）和 `zip(..., strict=True)` | 每两行是年份和人口，每组内逐项配对。文件末尾缺行或一组内数量不等都会当场报错。 |
 
-## 会改变结果的修正
+第 9 章 `Pex9_2.py` 用 `rankdata(a, axis=0)` 逐列求秩。第 10 章 `mydijkstra.py` 保留手写的最短路径算法，七个例题共用其实现。第 20 章 `Pex20_3.py` 用同一个循环绘制九种颜色空间。
+
+## 早期教材示例的勘误
 
 - 四点追逐例 `Pex3_17.py` 的旧程序在第一步之后一边读取邻点一边改写同层位置。新版同步更新四点。全部 201 个时刻与独立逐点计算一致，重心各分量相对于原点的误差低于 `1e-13`。配图已重新生成。
 - `laglangri.py` 补全拉格朗日基函数的观测权重，`newton.py` 纳入最高阶项。已用常数、一次及三次多项式验证节点值，并对三次式额外验证两个非节点值。
@@ -37,6 +38,6 @@ python Pex8_10_1.py
 
 ## 验证范围
 
-在 Linux 和 Python 3.12.14 下，对归档前的 349 份 Python 源码执行编译检查。348 个原脚本按最终版本逐个从脚本入口运行成功；新增的字体模块也通过导入和调用检查。运行使用原章节数据，对需要输入的例题提供固定样例，随机试验使用固定种子。文件写入临时副本，Matplotlib 使用 Agg，Pillow 和 OpenCV 的桌面显示调用被拦截。OpenCV 测试用的是对应版本的 headless 发行包。外部 LaTeX 图已另用 TeX Live 实际渲染。Windows、桌面窗口的实际显示、所有可能输入以及历史第三方库版本未经验证。
+本轮以 Ubuntu 24.04、CPython 3.15.2 检查 349 份章节源码。选用的科学计算依赖已固定在清单中。每次验证先检查依赖完整性并实际求解一个 GLPK_MI 整数模型，再编译并运行各章示例。运行结果见 [GitHub Actions](../../actions/workflows/python315.yml)。
 
-项目包的 `review/verification.csv` 列出每个脚本的原文和修订版 SHA-256、修改状态和入口运行结果。`review/modernize.patch` 是相对上述基线的 Git 补丁，含源码、配图和运行说明。要把改动应用到已有的干净检出，可在该提交上先运行 `git apply --check /path/to/modernize.patch`。
+验证在临时目录内运行每个脚本，使用原章节数据及固定的交互输入。Matplotlib 使用 Agg 后端，Pillow 和 OpenCV 的桌面显示调用在测试中拦截。检查包含二分法下溢与浮点边界、方差分析的自由度和平方和、KS 统计量、整数二次规划的最优值 −17、聚类用的两两距离、人口记录缺项，以及仓库视频的 174 个可解码帧。可在已装好依赖的仓库根目录重跑 `python .github/scripts/verify_examples.py`。验证覆盖 Linux 命令行入口，未验证 Windows 桌面显示。
