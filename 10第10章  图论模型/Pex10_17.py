@@ -4,8 +4,8 @@ import networkx as nx
 L=[(1,2,5,3),(1,3,3,6),(2,4,2,8),(3,2,1,2),(3,5,4,2),
    (4,3,1,1),(4,5,3,4),(4,6,2,10),(5,6,5,2)]
 G=nx.DiGraph()
-for k in range(len(L)):
-    G.add_edge(L[k][0]-1,L[k][1]-1, capacity=L[k][2], weight=L[k][3])
+for source, target, capacity, cost in L:
+    G.add_edge(source - 1, target - 1, capacity=capacity, weight=cost)
 mincostFlow=nx.max_flow_min_cost(G,0,5)
 print("所求流为：",mincostFlow)
 mincost=nx.cost_of_flow(G, mincostFlow)

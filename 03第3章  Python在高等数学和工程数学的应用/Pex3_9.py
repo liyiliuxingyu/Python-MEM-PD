@@ -1,8 +1,13 @@
 #程序文件Pex3_9.py
-from pylab import rc
-from sympy import *
-rc('font',size=16); rc('text',usetex=True)
-x=symbols('x'); y=sin(x)
-for k in range(3,8,2): print(y.series(x,0,k))  #等价于print(series(y,x,0,k))
-plot(y,series(y,x,0,3).removeO(),series(y,x,0,5).removeO(),
-     series(y,x,0,7).removeO(),(x,0,2),xlabel='$x$',ylabel='$y$')
+from matplotlib.pyplot import rc
+from sympy import plot, sin, symbols
+
+rc('font', size=16)
+rc('text', usetex=True)
+x = symbols('x')
+y = sin(x)
+series = [y.series(x, 0, order) for order in (3, 5, 7)]
+for expansion in series:
+    print(expansion)
+plot(y, *(expansion.removeO() for expansion in series),
+     (x, 0, 2), xlabel='$x$', ylabel='$y$')

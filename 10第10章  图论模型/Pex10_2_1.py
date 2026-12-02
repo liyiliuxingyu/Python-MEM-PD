@@ -8,11 +8,9 @@ a[2,[3,4]]=[8, 4]; #输入邻接矩阵的上三角元素
 a[3,4]=6; print(a); np.savetxt("Pdata10_2.txt",a) #保存邻接矩阵供以后使用
 i,j=np.nonzero(a)  #提取顶点的编号
 w=a[i,j]  #提出a中的非零元素
-edges=list(zip(i,j,w))
 G=nx.Graph()
-G.add_weighted_edges_from(edges)
-key=range(5); s=[str(i+1) for i in range(5)]
-s=dict(zip(key,s))  #构造用于顶点标注的字符字典
+G.add_weighted_edges_from(zip(i, j, w, strict=True))
+s = {node: str(node + 1) for node in G}  #构造用于顶点标注的字符字典
 plt.rc('font',size=18)
 plt.subplot(121); nx.draw(G,font_weight='bold',labels=s)
 plt.subplot(122); pos=nx.shell_layout(G)  #布局设置

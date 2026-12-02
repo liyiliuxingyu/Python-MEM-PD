@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import norm, probplot
 a=np.loadtxt("Pdata4_6_2.txt")
-h=a[:,::2]; h=h.flatten()
+h = a[:, ::2].ravel()
 mu=np.mean(h); s=np.std(h); print([mu,s])
 sh=np.sort(h) #按从小到大排序
 n=len(sh); xi=(np.arange(1,n+1)-1/2)/n

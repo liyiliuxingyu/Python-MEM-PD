@@ -18,7 +18,7 @@ xs=(mmin+rho*mmax)/(t+rho*mmax)  #计算灰色关联系数
 f2=xs.mean(axis=1)  #求每一行的均值
 print("\n关联系数=", xs,'\n关联度=',f2)  #显示灰色关联系数和灰色关联度
 
-[n, m]=a.shape
+n = a.shape[0]
 cs=a.sum(axis=0)  #逐列求和
 P=1/cs*a   #求特征比重矩阵
 e=-(P*np.log(P)).sum(axis=0)/np.log(n)  #计算熵值
@@ -27,8 +27,7 @@ w = g / sum(g)  #计算权重
 F = P @ w       #计算各对象的评价值
 print("\nP={}\n,e={}\n,g={}\n,w={}\nF={}".format(P,e,g,w,F))
 
-R=[rankdata(a[:,i]) for i in np.arange(6)]  #求每一列的秩
-R=np.array(R).T   #构造秩矩阵
+R = rankdata(a, axis=0)  # 每一列独立排名，并列值取平均秩
 print("\n秩矩阵为：\n",R)
 RSR=R.mean(axis=1)/n; print("RSR=", RSR)
 

@@ -5,21 +5,18 @@ from sklearn.linear_model import Lasso
 from scipy.stats import zscore
 #plt.rc('text', usetex=True)  #没装LaTeX宏包把该句注释
 a=np.loadtxt("Pdata12_6.txt")  #加载表中的9行5列数据
-n=a.shape[1]-1  #自变量的总个数
-x=a[:,:n]  #提出自变量观测值矩阵
+x = a[:, :-1]  #提出自变量观测值矩阵
 X = sm.add_constant(x)
-md=sm.OLS(a[:,n],X).fit()  #构建并拟合模型
+md=sm.OLS(a[:, -1], X).fit()  #构建并拟合模型
 print(md.summary())  #输出模型的所有结果
 
 aa=zscore(a)  #数据标准化
-x=aa[:,:n]; y=aa[:,n]  #提出自变量和因变量观测值矩阵
-b=[]  #用于存储回归系数的空列表
-kk=np.logspace(-4,0,100)  #循环迭代的不同k值
-for k in kk:
-    md=Lasso(alpha=k).fit(x,y)
-    b.append(md.coef_)
-st=['s-r','*-k','p-b','^-y']  #下面画图的控制字符串
-for i in range(n): plt.plot(kk,np.array(b)[:,i],st[i]);
+x, y = aa[:, :-1], aa[:, -1]  # 最后一列是因变量
+kk = np.logspace(-4, 0, 100)
+coefficients = np.array([Lasso(alpha=k).fit(x, y).coef_ for k in kk])
+styles = ['s-r','*-k','p-b','^-y']
+for curve, style in zip(coefficients.T, styles, strict=True):
+    plt.plot(kk, curve, style)
 plt.legend(['$x_1$','$x_2$','$x_3$','$x_4$'],fontsize=15); plt.show()
 md0=Lasso(0.05).fit(x,y)  #构建并拟合模型
 cs0=md0.coef_  #提出标准化数据的回归系数b1,b2,b3,b4

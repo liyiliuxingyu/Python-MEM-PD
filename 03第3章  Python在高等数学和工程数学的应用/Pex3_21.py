@@ -11,9 +11,8 @@ def binary_search(f, eps, a, b):  #二分法函数
     return c
 
 def newton_iter(f, eps, x0, dx=1E-8):  #牛顿迭代法函数
-    def diff(f, dx=dx):   #求数值导数函数
-        return lambda x: (f(x+dx)-f(x-dx))/(2*dx)
-    df=diff(f,dx)
+    def df(x):  # 用中心差分近似导数
+        return (f(x + dx) - f(x - dx)) / (2 * dx)
     x1=x0-f(x0)/df(x0)
     while np.abs(x1-x0)>=eps:
         x1, x0=x1-f(x1)/df(x1), x1

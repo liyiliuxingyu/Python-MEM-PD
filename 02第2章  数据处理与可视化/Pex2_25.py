@@ -1,9 +1,6 @@
 #程序文件Pex2_25.py
-f=open("Pdata2_25.txt","r")
-s=f.read()
-print(s)   #显示文件内容
-n=0
-for c in s:
-    if c in "aeiouAEIOU": n+=1
-print("元音的个数为：",n)
+from pathlib import Path
 
+text = Path("Pdata2_25.txt").read_text()
+print(text)
+print("元音的个数为：", sum(char in "aeiouAEIOU" for char in text))

@@ -1,7 +1,7 @@
 #程序文件Pex18_5_2.py
-import pandas as pd, numpy as np
-import statsmodels.api as sm
-import matplotlib.pylab as plt
+import pandas as pd
+from statsmodels.tsa.arima.model import ARIMA
+import matplotlib.pyplot as plt
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 
 plt.rc('axes',unicode_minus=False)
@@ -14,9 +14,9 @@ ax2=plt.subplot(122); plot_pacf(dd,ax=ax2,title='偏自相关')
 
 for i in range(1,6):
     for j in range(1,6):
-        md=sm.tsa.ARMA(dd,(i,j)).fit()
-        print([i,j,md.aic,md.bic])
-zmd=sm.tsa.ARMA(dd,(4,2)).fit()
+        md = ARIMA(dd, order=(i, 0, j)).fit(method_kwargs={"maxiter": 500})
+        print([i, j, float(md.aic), float(md.bic)])
+zmd = ARIMA(dd, order=(4, 0, 2)).fit(method_kwargs={"maxiter": 500})
 print(zmd.summary())  #显示模型的所有信息
 
 residuals = pd.DataFrame(zmd.resid)
@@ -29,7 +29,7 @@ dhat=zmd.predict(); plt.figure()
 plt.plot(years[-20:],dd.values[-20:],'o-k')
 plt.plot(years[-20:],dhat.values[-20:],'P--')
 plt.legend(('原始观测值','预测值'))
-dnext=zmd.predict(d.shape[0],d.shape[0])
+dnext = zmd.forecast(steps=1)
 print(dnext)  #显示下一期的预测值
 plt.show()
 

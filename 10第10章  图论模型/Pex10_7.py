@@ -7,8 +7,9 @@ def floyd(graph):
     for k in range(m):
         for i in range(m):
             for j in range(m):
-                if dis[i][k] + dis[k][j] < dis[i][j]:
-                    dis[i][j] = dis[i][k] + dis[k][j]
+                via_k = dis[i][k] + dis[k][j]
+                if via_k < dis[i][j]:
+                    dis[i][j] = via_k
                     path[i][j] = k
     return dis, path
 inf=np.inf

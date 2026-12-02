@@ -7,7 +7,7 @@ kk=np.arange(0, 4.01, 0.01); listk=[]; listx=[]
 for k in kk:
     x=0.5
     for i in range(1,500):
-        x1=logistic(k,x); x=x1
+        x = logistic(k, x)
         if i>400: listk.append(k); listx.append(x)
 plt.scatter(listk,listx,c='b',s=1); plt.grid(True)
 plt.xticks(np.arange(0,4.01,0.5)); plt.xlabel("$k$")

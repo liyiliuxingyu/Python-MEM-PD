@@ -1,14 +1,12 @@
 #程序文件Pex4_31.py
 from pandas import read_csv
-import numpy as np
 import matplotlib.pyplot as plt
 a=read_csv("sunspots.csv")
 mu=a.counts.mean()  #计算黑子个数年平均值
 s=a.counts.std()  #计算黑子个数标准差
 print("标准差法异常值上限检测：",any(a.counts>mu+2*s))  #输出：True
 print("标准差法异常值下限检测：",any(a.counts<mu-2*s))  #输出：False
-Q1=a.counts.quantile(0.25)  #计算下四分位数
-Q3=a.counts.quantile(0.75)  #计算上四分位数
+Q1, Q3 = a.counts.quantile([0.25, 0.75])  # 下、上四分位数
 IQR=Q3-Q1
 print("箱线图法异常值上限检测：",any(a.counts>Q3+1.5*IQR))  #输出：True
 print("箱线图法异常值下限检测：",any(a.counts<Q1-1.5*IQR))  #输出：False

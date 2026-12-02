@@ -4,18 +4,15 @@ from sklearn.linear_model import Ridge, RidgeCV
 from scipy.stats import zscore
 #plt.rc('text', usetex=True)  #没装LaTeX宏包把该句注释
 a=np.loadtxt("Pdata12_3.txt")
-n=a.shape[1]-1  #自变量的总个数
 aa=zscore(a)  #数据标准化
-x=aa[:,:n]; y=aa[:,n]  #提出自变量和因变量观测值矩阵
-b=[]  #用于存储回归系数的空列表
-kk=np.logspace(-4,0,100)  #循环迭代的不同k值
-for k in kk:
-    md=Ridge(alpha=k).fit(x,y)
-    b.append(md.coef_)
-st=['s-r','*-k','p-b']  #下面画图的控制字符串
-for i in range(3): plt.plot(kk,np.array(b)[:,i],st[i]);
+x, y = aa[:, :-1], aa[:, -1]  # 最后一列是因变量
+kk = np.logspace(-4, 0, 100)
+coefficients = np.array([Ridge(alpha=k).fit(x, y).coef_ for k in kk])
+styles = ['s-r','*-k','p-b']
+for curve, style in zip(coefficients.T, styles, strict=True):
+    plt.plot(kk, curve, style)
 plt.legend(['$x_1$','$x_2$','$x_3$'],fontsize=15); plt.show()
-mdcv=RidgeCV(alphas=np.logspace(-4,0,100)).fit(x,y);
+mdcv=RidgeCV(alphas=kk).fit(x, y)
 print("最优alpha=",mdcv.alpha_) 
 #md0=Ridge(mdcv.alpha_).fit(x,y)  #构建并拟合模型
 md0=Ridge(0.4).fit(x,y)  #构建并拟合模型

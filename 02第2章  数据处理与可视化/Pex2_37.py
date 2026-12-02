@@ -1,9 +1,11 @@
 #程序文件Pex2_37.py
+import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.pyplot import *
-x=np.array(range(8))
-y='27.0  26.8	  26.5	26.3	 26.1  25.7	 25.3	24.8'  #数据是粘贴过来的
-y=",".join(y.split())    #把空格替换成逗号
-y=np.array(eval(y))      #数据之间加逗号太麻烦，我们用程序转换
-scatter(x,y)
-savefig('figure2_23.png',dpi=500); show()
+
+# 可直接粘贴以空格或制表符分隔的数据。
+text = "27.0  26.8  26.5  26.3  26.1  25.7  25.3  24.8"
+y = np.array(text.split(), dtype=float)
+x = np.arange(len(y))
+plt.scatter(x, y)
+plt.savefig("figure2_23.png", dpi=500)
+plt.show()

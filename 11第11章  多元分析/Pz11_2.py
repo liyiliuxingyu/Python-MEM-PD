@@ -4,8 +4,7 @@ from sklearn.cluster import KMeans; from sklearn import metrics
 X=np.load("Pzdata11_1.npy")
 S=[]; K=10
 for k in range(2,K+1):
-    md = KMeans(k); md.fit(X)
-    labels = md.labels_;
+    labels = KMeans(k).fit_predict(X)
     S.append(metrics.silhouette_score(X,labels,metric='euclidean'))  #计算轮廓系数
 plt.rc('font',size=16); plt.rc('font',family='SimHei')
 plt.plot(range(2,K+1), S, 'b*-')

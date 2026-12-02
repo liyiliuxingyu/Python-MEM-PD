@@ -7,6 +7,6 @@ qr=qrcode.QRCode(
     border=5  #边框的格子厚度，默认是4
 )
 qr.add_data("https://www.python.org/")  #设置二维码数据
-qr.make(fit=True)  #启用二维码颜色设置
+qr.make(fit=True)  #必要时增大二维码版本以容纳数据
 img=qr.make_image(fill_color="green", back_color="white")
-img.show(); img.save("figure20_17.png")  #显示并保存二维码
+img.show(); img.save("figure20_18.png")  #显示并保存二维码

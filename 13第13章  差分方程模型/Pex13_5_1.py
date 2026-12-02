@@ -1,18 +1,21 @@
 #程序文件Pex13_5_1.py
-import numpy as np
 import matplotlib.pyplot as plt
 plt.rc('font', family='SimHei'); plt.rc('font',size=16) 
 def fun(delta,*s):
-    w=100; tw=[]
-    for k in range(1,11):
-        w=delta*w+2.5-0.125*k; tw.append(w)
-    print(tw); w2=tw[-1]  #提取第二阶段的初值
-    tw2=[]; k=0
-    while w2>=75:
-        k+=1; w2=delta*w2+1.25;
-        tw2.append(w2); tw.append(w2)
-    print("k=%d时,w(%d)=%.4f"%(k,k,w2))
-    plt.plot(np.arange(1,len(tw)+1),tw,s[0])  #传入的s是tuple类型
+    weight = 100
+    weights = []
+    for week in range(1, 11):
+        weight = delta * weight + 2.5 - 0.125 * week
+        weights.append(weight)
+    print(weights)
+
+    weeks = 0  # 第二阶段从第一阶段的末值继续
+    while weight >= 75:
+        weeks += 1
+        weight = delta * weight + 1.25
+        weights.append(weight)
+    print(f"k={weeks}时,w({weeks})={weight:.4f}")
+    plt.plot(range(1, len(weights) + 1), weights, s[0])  #传入的s是tuple类型
 
 fun(0.975,"s-"); fun(0.97,"*-")
 plt.legend(("正常代谢","增加运动"))

@@ -1,11 +1,9 @@
-import numpy as np
 def h(x,y,a):
     s=0.0
-    for i in range(len(y)):
-        t=y[i]
-        for j in range(len(y)):
-            if i !=j:
-                t*=(a-x[j])/(x[i]-x[j])
+    for i, (node, t) in enumerate(zip(x, y, strict=True)):
+        for j, other in enumerate(x):
+            if i != j:
+                t *= (a - other) / (node - other)
         s +=t
     return s
 

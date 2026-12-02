@@ -1,17 +1,15 @@
 #程序文件Pex8_10_1.py
+from itertools import batched
+
 import numpy as np
 from scipy.optimize import curve_fit
-a=[]; b=[];
-with open("Pdata8_10_1.txt") as f:    #打开文件并绑定对象f
-    s=f.read().splitlines()  #返回每一行的数据
-for i in range(0, len(s),2):  #读入奇数行数据
-    d1=s[i].split("\t")
-    for j in range(len(d1)):
-        if d1[j]!="": a.append(eval(d1[j]))  #把非空的字符串转换为年代数据
-for i in range(1, len(s), 2):  #读入偶数行数据
-    d2=s[i].split("\t")
-    for j in range(len(d2)):
-        if d2[j] != "": b.append(eval(d2[j])) #把非空的字符串转换为人口数据
+# 每两行是一组年代和人口，行尾可能有多余的制表符。
+a = []
+b = []
+with open("Pdata8_10_1.txt") as data:
+    for year_line, population_line in batched(data, 2):
+        a.extend(map(int, year_line.split()))
+        b.extend(map(float, population_line.split()))
 c=np.vstack((a,b))  #构造两行的数组
 np.savetxt("Pdata8_10_2.txt", c)  #把数据保存起来供下面使用
 x=lambda t, r, xm: xm/(1+(xm/3.9-1)*np.exp(-r*(t-1790)))

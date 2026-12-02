@@ -1,6 +1,5 @@
 #程序文件Pex20_12.py
 from PIL import Image,ImageDraw
-from numpy import array
 a=Image.open('flower.jpg')  #读入图像
 w,h=a.size  #读入图像的宽度和高度
 b=ImageDraw.Draw(a)  #实例化Draw类

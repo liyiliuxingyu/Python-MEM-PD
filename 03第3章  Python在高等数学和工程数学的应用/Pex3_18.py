@@ -8,8 +8,8 @@ def trapezoid(f,n,a,b):    #定义梯形公式的函数
 
 def simpson(f,n,a,b):     #定义辛普森公式的函数
     xi, h=np.linspace(a,b,2*n+1), (b-a)/(2.0*n)
-    xe=[f(xi[i]) for i in range(len(xi)) if i%2==0]
-    xo=[f(xi[i]) for i in range(len(xi)) if i%2!=0]
+    xe=[f(x) for x in xi[::2]]
+    xo=[f(x) for x in xi[1::2]]
     return h*(2*np.sum(xe)+4*np.sum(xo)-f(a)-f(b))/3.0
 
 a=0; b=1; n=1000

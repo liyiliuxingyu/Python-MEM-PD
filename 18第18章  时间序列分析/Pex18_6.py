@@ -1,8 +1,8 @@
 #程序文件Pex18_6.py
 import pandas as pd
 from statsmodels.graphics.tsaplots import plot_acf
-import pylab as plt
-from statsmodels.tsa.arima_model import ARIMA
+import matplotlib.pyplot as plt
+from statsmodels.tsa.arima.model import ARIMA
 
 plt.rc('axes',unicode_minus=False)
 plt.rc('font',size=16); plt.rc('font',family='SimHei')
@@ -12,16 +12,19 @@ plt.title('一次差分')
 ax2=plt.subplot(122)
 plot_acf(df.value.diff().dropna(), ax=ax2,title='自相关')
 
-md=ARIMA(df.value, order=(2,1,0))
-mdf=md.fit(disp=0)
+md = ARIMA(df.value, order=(2, 1, 0), trend='t')  #原序列的线性趋势对应一阶差分中的常数
+mdf = md.fit(method_kwargs={"maxiter": 500})
 print(mdf.summary())
 
-residuals = pd.DataFrame(mdf.resid)
+residuals = pd.DataFrame(mdf.resid.iloc[1:])  #从有前期观测值的第二期开始
 fig, ax = plt.subplots(1,2)
 residuals.plot(title="残差", ax=ax[0])
 residuals.plot(kind='kde', title='密度', ax=ax[1])
 plt.legend(''); plt.ylabel('')          
 
-mdf.plot_predict()  #原始数据与预测值对比图
+fig, ax = plt.subplots()
+df.value.iloc[1:].plot(ax=ax, label='value')
+mdf.predict(start=1).plot(ax=ax, label='forecast')
+ax.legend()
 plt.show()
 

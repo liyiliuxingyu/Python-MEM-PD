@@ -11,7 +11,9 @@ print(aa.shape)  #显示图像的大小
 c=a.crop((100,100,400,400)) 
 d=a.rotate(45)  #图像旋转45度
 plt.rc('font',family="SimHei")
-plt.subplot(221); plt.imshow(a); plt.title("原图")
-plt.subplot(222); plt.imshow(b); plt.title("灰度图")
-plt.subplot(223); plt.imshow(c); plt.title("剪裁图像")
-plt.subplot(224); plt.imshow(d); plt.title("旋转图像"); plt.show()
+panels = [("原图", a), ("灰度图", b), ("剪裁图像", c), ("旋转图像", d)]
+_, axes = plt.subplots(2, 2)
+for ax, (title, image) in zip(axes.flat, panels):
+    ax.imshow(image)
+    ax.set_title(title)
+plt.show()

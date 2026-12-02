@@ -1,7 +1,9 @@
 #程序文件Pex2_28.py
 import os
-a=os.listdir("c:\\")      
-print(a)     #显示C根目录下的文件和目录列表
+from pathlib import Path
+
+# Windows 例题查看 C 盘，其他系统查看文件系统根目录。
+root = Path("C:/") if os.name == "nt" else Path("/")
+print(os.listdir(root))
 print("-------------------------------------")
-b=os.listdir(".")         
-print(b)     #显示当前工作目录下的文件和目录列表
+print(os.listdir("."))

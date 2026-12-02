@@ -2,14 +2,13 @@
 import numpy as np; import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans; from sklearn import metrics
 X=np.load("Pzdata11_1.npy")
-TSSE=[]; K=10
-for k in range(1,K+1):
-    SSE = []
-    md = KMeans(n_clusters=k); md.fit(X)
-    labels = md.labels_; centers = md.cluster_centers_
-    for label in set(labels):
-        SSE.append(np.sum((X[labels == label,:]-centers[label,:])**2))
-    TSSE.append(np.sum(SSE))
+K = 10
+TSSE = []
+for k in range(1, K + 1):
+    model = KMeans(n_clusters=k).fit(X)
+    # 按每个样本的标签找到它的中心，显式计算所有簇的离差平方和。
+    residuals = X - model.cluster_centers_[model.labels_]
+    TSSE.append(np.sum(residuals**2))
 plt.rc('font',family='SimHei'); 
 plt.style.use('ggplot'); plt.plot(range(1,K+1), TSSE, 'b*-')
 plt.xlabel('簇的个数');

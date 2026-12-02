@@ -9,13 +9,14 @@ bd1=[jibi.min(),jibi.max()]    #求级比范围
 bd2=[np.exp(-2/(n+1)),np.exp(2/(n+1))]   #q求级比的容许范围
 x1=np.cumsum(x0)  #求累加序列
 z=(x1[:-1]+x1[1:])/2.0
-B=np.vstack([-z,np.ones(n-1)]).T
+B=np.column_stack((-z, np.ones(n - 1)))
 u=np.linalg.pinv(B)@x0[1:] #最小二乘法拟合参数
 
-sp.var('t'); sp.var('x',cls=sp.Function)  #定义符号变量和函数
+t = sp.symbols('t')
+x = sp.Function('x')
 eq=x(t).diff(t)+u[0]*x(t)-u[1]  #定义符号微分方程
 xt=sp.dsolve(eq,ics={x(0):x0[0]})  #求解符号微分方程
-xt=xt.args[1]  #提取方程中的符号解
+xt=xt.rhs  #提取方程中的符号解
 xt=sp.lambdify(t,xt,'numpy')  #转换为匿名函数
 t=np.arange(n+1)
 xt1=xt(t)  #求模型的预测值 

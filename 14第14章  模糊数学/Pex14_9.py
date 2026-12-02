@@ -6,10 +6,10 @@ def hecheng(a,b):
     m,N=a.shape; n=b.shape[1]; c=zeros((m,n))
     for i in range(m):
         for j in range(n):
-            c[i,j]=max([min(a[i,k],b[k,j]) for k in range(N)])
+            c[i,j]=max(min(a[i, k], b[k, j]) for k in range(N))
     return c
 a=array([[5,5,3,2],[2,3,4,5],[5,5,2,3],[1,5,3,1],[2,4,5,1]])
-d=array([[sum(abs(a[i]-a[j])) for i in range(5)] for j in range(5)])
+d = array([abs(a - row).sum(axis=1) for row in a])
 r=1-0.1*d; print(r); tr=hecheng(r,r)
 while abs(r-tr).sum()>0.00001: r=tr; tr=hecheng(r,r)
 print('\n------------------------\n',tr)

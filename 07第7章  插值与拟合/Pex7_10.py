@@ -9,9 +9,7 @@ n = 300
 x = np.linspace(-6, 6, m)
 y = np.linspace(-8, 8, n)
 x2, y2 = np.meshgrid(x, y)
-x3 = np.reshape(x2, (1, -1))
-y3 = np.reshape(y2, (1, -1))
-xy = np.vstack((x3, y3))
+xy = np.vstack((x2.ravel(), y2.ravel()))
 
 
 def Pfun(t, m1, m2, s):

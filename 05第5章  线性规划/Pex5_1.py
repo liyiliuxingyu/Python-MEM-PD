@@ -5,6 +5,6 @@ c = [-1, 4]
 A = [[-3, 1], [1, 2]]
 b = [6, 4]
 bound = ((None, None), (-3, None))
-res = linprog(c, A, b, None, None, bound)
+res = linprog(c, A, b, bounds=bound)
 print("目标函数的最小值：", res.fun)
 print("最优解为：", res.x)

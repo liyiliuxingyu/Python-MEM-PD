@@ -1,15 +1,24 @@
 #程序文件Pex3_17.py
-import numpy as np, numpy.linalg as ng
+from itertools import pairwise
+
 import matplotlib.pyplot as plt
-N=4; v=1.0; d=200.0; time=400.0; divs=201
-xy=np.array([[-d,d],[d,d],[d,-d],[-d,-d]])
-T=np.linspace(0,time,divs); dt=T[1]-T[0]
-xyn=np.empty((4,2)); Txy=xy
-for n in range(1,len(T)):
-    for i in [0,1,2,3]:
-        j=(i+1)%4; dxy=xy[j]-xy[i]
-        dd=dxy/ng.norm(dxy) #单位化向量
-        xyn[i]=xy[i]+v*dt*dd; #计算下一步的位置
-    Txy=np.c_[Txy,xyn]; xy=xyn
-for i in range(N):plt.plot(Txy[i,::2],Txy[i,1::2])
-plt.savefig("figure3_17.png",dpi=500); plt.show()
+import numpy as np
+
+d = 200.0
+speed = 1.0
+times = np.linspace(0, 400.0, 201)
+dt = times[1] - times[0]
+corners = [(-d, d), (d, d), (d, -d), (-d, -d)]
+positions = np.empty((len(times), len(corners), 2))
+positions[0] = corners
+
+# 每一步的四个追逐方向都由上一步的位置计算。
+for previous, current in pairwise(positions):
+    directions = np.roll(previous, -1, axis=0) - previous
+    lengths = np.linalg.norm(directions, axis=1, keepdims=True)
+    current[:] = previous + speed * dt * directions / lengths
+
+for path in positions.transpose(1, 0, 2):
+    plt.plot(path[:, 0], path[:, 1])
+plt.savefig("figure3_17.png", dpi=500)
+plt.show()

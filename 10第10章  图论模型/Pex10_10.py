@@ -7,9 +7,8 @@ G=nx.Graph()
 G.add_nodes_from(range(1,7))
 G.add_weighted_edges_from(List)
 c=dict(nx.shortest_path_length(G,weight='weight'))
-d=np.zeros((6,6))
-for i in range(1,7):
-    for j in range(1,7): d[i-1,j-1]=c[i][j]
+nodes = range(1, len(G) + 1)
+d = np.array([[c[i][j] for j in nodes] for i in nodes], dtype=float)
 print(d)
 q=np.array([80,90,30,20,60,10])
 m=d@q  #计算运力，这里使用矩阵乘法

@@ -1,35 +1,36 @@
 #程序文件Pex2_45.py
-import numpy as np
+import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.pyplot import *
-a=pd.read_excel("Trade.xlsx")
-a['year']=a.Date.dt.year  #添加交易年份字段
-a['month']=a.Date.dt.month  #添加交易月份字段
-rc('font',family='SimHei') #用来正常显示中文标签
 
-ax1=subplot(2,3,1)   #建立第一个子图窗口
-Class_Counts=a.Order_Class[a.year==2012].value_counts()
-Class_Percent=Class_Counts/Class_Counts.sum()
-ax1.set_aspect(aspect='equal')  #设置纵横轴比例相等
-ax1.pie(Class_Percent,labels=Class_Percent.index,
-        autopct="%.1f%%")  #添加格式化的百分比显示
-ax1.set_title("2012年各等级订单比例")
 
-ax2=subplot(232)  #建立第2个子图窗口
-#统计2012年每月销售额
-Month_Sales=a[a.year==2012].groupby(by='month').aggregate({'Sales':np.sum})
-#下面使用Pandas画图
-Month_Sales.plot(title="2012年各月销售趋势",ax=ax2, legend=False)
-ax2.set_xlabel('')
+def plot_orders(transport_order=None):
+    orders = pd.read_excel("Trade.xlsx")
+    orders_2012 = orders.loc[orders.Date.dt.year == 2012]
+    plt.rc("font", family="SimHei")
 
-ax3=subplot(2,3,(3,6))
-cost=a['Trans_Cost'].groupby(a['Transport'])
-ts = list(cost.groups.keys())
-dd = np.array(list(map(cost.get_group, ts)))
-boxplot(dd); gca().set_xticklabels(ts)
+    ax1 = plt.subplot(2, 3, 1)
+    proportions = orders_2012.Order_Class.value_counts(normalize=True)
+    ax1.set_aspect("equal")
+    ax1.pie(proportions, labels=proportions.index, autopct="%.1f%%")
+    ax1.set_title("2012年各等级订单比例")
 
-ax4=subplot(2,3,(4,5))
-hist(a.Sales[a.year==2012],bins=40, density=True)
-ax4.set_title("2012年销售额分布图");
-ax4.set_xlabel("销售额");
-savefig("figure2_45.png"); show()
+    ax2 = plt.subplot(2, 3, 2)
+    monthly_sales = orders_2012.groupby(orders_2012.Date.dt.month)["Sales"].sum()
+    monthly_sales.plot(ax=ax2, title="2012年各月销售趋势", legend=False)
+    ax2.set_xlabel("")
+
+    ax3 = plt.subplot(2, 3, (3, 6))
+    costs = orders.groupby("Transport")["Trans_Cost"]
+    labels = list(costs.groups) if transport_order is None else transport_order
+    ax3.boxplot([costs.get_group(label) for label in labels])
+    ax3.set_xticks(range(1, len(labels) + 1), labels)
+
+    ax4 = plt.subplot(2, 3, (4, 5))
+    ax4.hist(orders_2012.Sales, bins=40, density=True)
+    ax4.set(title="2012年销售额分布图", xlabel="销售额")
+    plt.savefig("figure2_45.png")
+    plt.show()
+
+
+if __name__ == "__main__":
+    plot_orders()

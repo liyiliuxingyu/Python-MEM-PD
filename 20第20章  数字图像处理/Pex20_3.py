@@ -1,29 +1,23 @@
-#程序文件Pex20_3.py
-import matplotlib.pyplot as plt, cv2 
-img_BGR = cv2.imread('peppers.png')  # BGR 
-plt.subplot(3,3,1); plt.imshow(img_BGR)
-plt.axis('off'); plt.title('BGR')
-img_RGB = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2RGB)
-plt.subplot(3,3,2); plt.imshow(img_RGB)
-plt.axis('off'); plt.title('RGB')
-img_GRAY = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2GRAY)
-plt.subplot(3,3,3); plt.imshow(img_GRAY)
-plt.axis('off'); plt.title('GRAY')
-img_HSV = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2HSV)
-plt.subplot(3,3,4); plt.imshow(img_HSV)
-plt.axis('off');plt.title('HSV')
-img_YcrCb = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2YCrCb)
-plt.subplot(3,3,5); plt.imshow(img_YcrCb)
-plt.axis('off'); plt.title('YcrCb')
-img_HLS = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2HLS)
-plt.subplot(3,3,6); plt.imshow(img_HLS)
-plt.axis('off'); plt.title('HLS')
-img_XYZ = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2XYZ)
-plt.subplot(3,3,7); plt.imshow(img_XYZ)
-plt.axis('off'); plt.title('XYZ')
-img_LAB = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2LAB)
-plt.subplot(3,3,8); plt.imshow(img_LAB)
-plt.axis('off'); plt.title('LAB')
-img_YUV = cv2.cvtColor(img_BGR, cv2.COLOR_BGR2YUV)
-plt.subplot(3,3,9); plt.imshow(img_YUV);
-plt.axis('off'); plt.title('YUV') ; plt.show()
+# 程序文件 Pex20_3.py
+import cv2
+import matplotlib.pyplot as plt
+
+bgr = cv2.imread("peppers.png")
+panels = [
+    ("BGR", bgr),
+    ("RGB", cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)),
+    ("GRAY", cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)),
+    ("HSV", cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)),
+    ("YcrCb", cv2.cvtColor(bgr, cv2.COLOR_BGR2YCrCb)),
+    ("HLS", cv2.cvtColor(bgr, cv2.COLOR_BGR2HLS)),
+    ("XYZ", cv2.cvtColor(bgr, cv2.COLOR_BGR2XYZ)),
+    ("LAB", cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)),
+    ("YUV", cv2.cvtColor(bgr, cv2.COLOR_BGR2YUV)),
+]
+_, axes = plt.subplots(3, 3)
+for ax, (title, image) in zip(axes.flat, panels):
+    ax.imshow(image)
+    ax.set_title(title)
+    ax.set_axis_off()
+
+plt.show()

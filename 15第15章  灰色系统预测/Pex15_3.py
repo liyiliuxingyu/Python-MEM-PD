@@ -3,11 +3,9 @@ import numpy as np
 from scipy.integrate import odeint
 a=np.loadtxt("Pdata15_3.txt")  #加载表中的后4列数据
 n=a.shape[0]  #观测数据的个数
-x10=a[:,0]; x20=a[:,1]; x30=a[:,2]; x40=a[:,3]
-x11=np.cumsum(x10); x21=np.cumsum(x20)
-x31=np.cumsum(x30); x41=np.cumsum(x40)
-z1=(x11[:-1]+x11[1:])/2.; z2=(x21[:-1]+x21[1:])/2.
-z3=(x31[:-1]+x31[1:])/2.; z4=(x41[:-1]+x41[1:])/2.
+x10, x20, x30, x40 = a.T
+cumulative = a.cumsum(axis=0)  # 每一列独立累加
+z1, z2, z3, z4 = ((cumulative[:-1] + cumulative[1:]) / 2).T
 B1=np.c_[z1,np.ones((n-1,1))]
 u1=np.linalg.pinv(B1).dot(x10[1:]); print(u1)
 B2=np.c_[z1,z2]
