@@ -28,7 +28,7 @@ jobs:
       - name: Install solver libraries, fonts and TeX
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build libblas-dev liblapack-dev libsuitesparse-dev libglpk-dev libgl1 libsm6 libxext6 libxrender1 fonts-noto-cjk fonts-wqy-zenhei texlive-latex-extra cm-super dvipng
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build libblas-dev liblapack-dev libsuitesparse-dev libglpk-dev libgl1 libsm6 libxext6 libxrender1 fonts-noto-cjk texlive-latex-extra cm-super dvipng
       - name: Install and check Python dependencies
         run: |
           python -m pip install -r requirements.txt

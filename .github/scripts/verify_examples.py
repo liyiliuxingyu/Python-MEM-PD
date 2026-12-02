@@ -145,7 +145,8 @@ def run_child(name):
         x = np.rint(result["x"].value)
         np.testing.assert_allclose(result["x"].value, x, atol=1e-5, rtol=0)
         assert np.all((x >= 0) & (x <= 99)) and np.all(result["a"] @ x <= result["b"])
-        assert result["c1"] @ (x**2) + result["c2"] @ x == -17
+        np.testing.assert_array_equal(result["solution"], x)
+        assert result["value"] == result["c1"] @ (x**2) + result["c2"] @ x == -17
         assert abs(result["prob"].value + 17) < 1e-5
     elif name in {"Pex11_11.py", "Pex11_12.py"}:
         import matplotlib.pyplot as plt

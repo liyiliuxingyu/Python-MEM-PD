@@ -18,5 +18,8 @@ prob = cp.Problem(obj, [0 <= x, x <= 99, a @ x <= b])
 prob.solve(solver=cp.SCIP)
 if prob.status != cp.OPTIMAL:
     raise RuntimeError(f"SCIP 未能确认最优解，求解状态为 {prob.status}")
-print("最优值为：", prob.value)
-print("最优解为：", x.value)
+# SCIP 以浮点数返回整数解，按整数解重算目标值后再显示。
+solution = np.rint(x.value).astype(int)
+value = c1 @ (solution**2) + c2 @ solution
+print("最优值为：", value)
+print("最优解为：", solution)

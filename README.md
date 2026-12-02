@@ -14,7 +14,7 @@ cd "08第8章  微分方程模型"
 python Pex8_10_1.py
 ```
 
-全库依赖见 [requirements.txt](requirements.txt)。部分例题需要第三方 Python 包以外的软件。Ubuntu 的系统依赖和安装命令见 [GitHub Actions 配置](.github/workflows/python315.yml)。第 5、6 章部分整数规划调用 GLPK_MI；从源码安装 CVXOPT 需要 GLPK 开发文件，并在安装时设置 `CVXOPT_BUILD_GLPK=1`。第 6 章整数二次规划使用 SCIP，由清单中的 PySCIPOpt 提供。第 4 章箱线图需要简体中文字体，Ubuntu 可安装文泉驿正黑（`fonts-wqy-zenhei`）。外部 LaTeX 绘图需要 LaTeX、dvipng 和相关字体包。第 20 章的桌面视频例题使用 OpenCV 窗口，中文字体例题可使用宋体或 Noto Serif CJK SC。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。
+全库依赖见 [requirements.txt](requirements.txt)。部分例题需要第三方 Python 包以外的软件。Ubuntu 的系统依赖和安装命令见 [GitHub Actions 配置](.github/workflows/python315.yml)。第 5、6 章部分整数规划调用 GLPK_MI；从源码安装 CVXOPT 需要 GLPK 开发文件，并在安装时设置 `CVXOPT_BUILD_GLPK=1`。第 6 章整数二次规划使用 SCIP，由清单中的 PySCIPOpt 提供。第 4 章箱线图需要简体中文字体，CI 使用 Noto Sans CJK SC（`fonts-noto-cjk`），也可使用文泉驿正黑。外部 LaTeX 绘图需要 LaTeX、dvipng 和相关字体包。第 20 章的桌面视频例题使用 OpenCV 窗口，中文字体例题可使用宋体或 Noto Serif CJK SC。第 17 章先运行 `Pex17_1.py` 生成距离表，再运行 `Pex17_2.py`。
 
 ## 新版 Python 在例题中的用法
 
